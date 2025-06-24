@@ -1,6 +1,6 @@
 # Table Definition Example
 
-This example demonstrates how to define a table using Go struct annotations and generate type-safe SQL query builders with [go-sqlla](https://github.com/mackee/go-sqlla) and [go-genddl](https://github.com/mackee/go-genddl).
+This example demonstrates how to define a table using Go struct annotations and generate type-safe SQL query builders with [sqlla](https://github.com/mackee/go-sqlla) and [go-genddl](https://github.com/mackee/go-genddl).
 
 ## Overview
 
@@ -11,8 +11,8 @@ This example demonstrates how to define a table using Go struct annotations and 
 
 ## Note
 
-[go-sqlla](https://github.com/mackee/go-sqlla) and [go-genddl](https://github.com/mackee/go-genddl) are complementary tools by the same author and are often used together, but you are not required to use both in every project.  
-You can use go-sqlla for type-safe query builder code generation, and optionally use go-genddl for schema generation as needed.
+[sqlla](https://github.com/mackee/go-sqlla) and [go-genddl](https://github.com/mackee/go-genddl) are complementary tools by the same author and are often used together, but you are not required to use both in every project.  
+You can use sqlla for type-safe query builder code generation, and optionally use go-genddl for schema generation as needed.
 
 ## Files
 
@@ -23,7 +23,7 @@ You can use go-sqlla for type-safe query builder code generation, and optionally
 - `schema.sql`  
   Auto-generated SQL schema (via go-genddl).
 - `users.gen.go`  
-  Auto-generated query builder (via go-sqlla).
+  Auto-generated query builder (via sqlla).
 
 ## How to Use
 
@@ -47,6 +47,6 @@ You can use go-sqlla for type-safe query builder code generation, and optionally
 ## Requirements
 
 - Go 1.22.0 or later
-- [go-sqlla](https://github.com/mackee/go-sqlla)
+- [sqlla](https://github.com/mackee/go-sqlla)
 - [go-genddl](https://github.com/mackee/go-genddl)
 - [github.com/mattn/go-sqlite3](https://github.com/mattn/go-sqlite3) (for testing)

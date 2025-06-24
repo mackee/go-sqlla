@@ -1,4 +1,4 @@
-# go-sqlla
+# sqlla
 
 [![Go Reference](https://pkg.go.dev/badge/github.com/mackee/go-sqlla/v2.svg)](https://pkg.go.dev/github.com/mackee/go-sqlla/v2)
 [![Go Report Card](https://goreportcard.com/badge/github.com/mackee/go-sqlla/v2)](https://goreportcard.com/report/github.com/mackee/go-sqlla/v2)
@@ -6,7 +6,7 @@
 
 ## Introduction
 
-go-sqlla is a type-safe SQL builder for Go that embraces a specific philosophy: provide a DSL that feels natural in Go syntax while keeping the generated SQL predictable and easy to understand.
+sqlla is a type-safe SQL builder for Go that embraces a specific philosophy: provide a DSL that feels natural in Go syntax while keeping the generated SQL predictable and easy to understand.
 
 **Our Opinion:**
 - SQL should be constructed using Go's type system and syntax 
@@ -14,13 +14,13 @@ go-sqlla is a type-safe SQL builder for Go that embraces a specific philosophy: 
 - Code generation should reduce boilerplate while maintaining transparency
 - The tool should serve as "better SQL within Go" rather than hiding SQL complexity
 
-go-sqlla generates fluent, type-safe SQL builder code from your Go struct definitions, supporting MySQL, SQLite, and PostgreSQL. It's designed for developers who want to leverage Go's compile-time safety while maintaining a clear understanding of the SQL being executed.
+sqlla generates fluent, type-safe SQL builder code from your Go struct definitions, supporting MySQL, SQLite, and PostgreSQL. It's designed for developers who want to leverage Go's compile-time safety while maintaining a clear understanding of the SQL being executed.
 
-## Why go-sqlla?
+## Why sqlla?
 
-Different ORMs and SQL builders have different philosophies. Here's when go-sqlla might be a good fit for your project:
+Different ORMs and SQL builders have different philosophies. Here's when sqlla might be a good fit for your project:
 
-**Choose go-sqlla if you:**
+**Choose sqlla if you:**
 - Want SQL that's easily predictable from your Go code
 - Prefer compile-time safety over runtime flexibility
 - Like code generation for reducing boilerplate
@@ -33,14 +33,14 @@ Different ORMs and SQL builders have different philosophies. Here's when go-sqll
 - Need complex query capabilities beyond basic CRUD
 - Want to abstract away SQL entirely
 
-go-sqlla aims to be a reliable tool in the Go ecosystem alongside other excellent libraries, each serving different needs and preferences.
+sqlla aims to be a reliable tool in the Go ecosystem alongside other excellent libraries, each serving different needs and preferences.
 
 
 ## Table of Contents
 
-- [go-sqlla](#go-sqlla)
+- [sqlla](#sqlla)
   - [Introduction](#introduction)
-  - [Why go-sqlla?](#why-go-sqlla)
+  - [Why sqlla?](#why-sqlla)
   - [Table of Contents](#table-of-contents)
   - [Features](#features)
   - [Installation](#installation)
@@ -505,7 +505,7 @@ q := NewUserSQL().Insert().Values(user).Returning("id")
 
 ## Design Principles
 
-go-sqlla follows these design principles:
+sqlla follows these design principles:
 
 - **No Runtime Reflection**: Uses generated code for type safety and predictable behavior
 - **Prepared Statements**: Consistently uses prepared statements for security and efficiency
