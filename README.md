@@ -6,16 +6,41 @@
 
 ## Introduction
 
-go-sqlla is a type-safe, reflection-free SQL builder for Go, powered by code generation.
-It enables you to define your database schema as Go structs and automatically generates fluent, type-safe SQL builder code.
-By eliminating reflection and leveraging compile-time checks, go-sqlla provides high performance, IDE-friendly code completion, and robust SQL injection prevention.
-This project is designed for developers who want to write safe, maintainable, and efficient database code in Go, supporting MySQL, SQLite, and PostgreSQL out of the box.
+go-sqlla is a type-safe SQL builder for Go that embraces a specific philosophy: provide a DSL that feels natural in Go syntax while keeping the generated SQL predictable and easy to understand.
+
+**Our Opinion:**
+- SQL should be constructed using Go's type system and syntax 
+- The resulting SQL should be easily imaginable from the Go code
+- Code generation should reduce boilerplate while maintaining transparency
+- The tool should serve as "better SQL within Go" rather than hiding SQL complexity
+
+go-sqlla generates fluent, type-safe SQL builder code from your Go struct definitions, supporting MySQL, SQLite, and PostgreSQL. It's designed for developers who want to leverage Go's compile-time safety while maintaining a clear understanding of the SQL being executed.
+
+## Why go-sqlla?
+
+Different ORMs and SQL builders have different philosophies. Here's when go-sqlla might be a good fit for your project:
+
+**Choose go-sqlla if you:**
+- Want SQL that's easily predictable from your Go code
+- Prefer compile-time safety over runtime flexibility
+- Like code generation for reducing boilerplate
+- Want to stay close to SQL while gaining type safety
+- Need IDE support with autocompletion and refactoring
+
+**Consider alternatives if you:**
+- Prefer runtime query building flexibility
+- Want full ORM features like eager loading and relationships
+- Need complex query capabilities beyond basic CRUD
+- Want to abstract away SQL entirely
+
+go-sqlla aims to be a reliable tool in the Go ecosystem alongside other excellent libraries, each serving different needs and preferences.
 
 
 ## Table of Contents
 
 - [go-sqlla](#go-sqlla)
   - [Introduction](#introduction)
+  - [Why go-sqlla?](#why-go-sqlla)
   - [Table of Contents](#table-of-contents)
   - [Features](#features)
   - [Installation](#installation)
@@ -42,21 +67,20 @@ This project is designed for developers who want to write safe, maintainable, an
     - [MySQL](#mysql)
     - [SQLite](#sqlite)
     - [PostgreSQL](#postgresql)
-  - [Performance Considerations](#performance-considerations)
+  - [Design Principles](#design-principles)
   - [Contributing](#contributing)
   - [License](#license)
 
 ## Features
 
-- **Type Safety**: Compile-time type checking for all queries and operations, reducing runtime errors.
-- **Reflection-Free**: No runtime reflection; all code is generated for maximum performance.
-- **Code Generation**: Generates SQL builder code directly from your Go struct definitions.
-- **SQL Injection Prevention**: Uses prepared statements everywhere for robust security.
-- **Multiple Database Support**: Out-of-the-box support for MySQL, SQLite, and PostgreSQL.
-- **Plugin System**: Easily extend functionality with a flexible plugin system (count, timeHooks, slice, relations, and more).
-- **Lightweight & Fast**: Minimal dependencies, small footprint, and optimized for speed.
-- **IDE Friendly**: Full code completion and static analysis support.
-- **Easy Integration**: Works seamlessly with standard Go tools and workflows.
+- **Type Safety**: Compile-time type checking for all queries and operations
+- **Code Generation**: Generates SQL builder code from Go struct definitions, eliminating runtime reflection
+- **Predictable SQL**: DSL designed to make the resulting SQL easily understandable
+- **Prepared Statements**: Uses prepared statements throughout for security
+- **Multi-Database**: Support for MySQL, SQLite, and PostgreSQL
+- **Plugin System**: Extensible with plugins for common patterns (count, timeHooks, slice, relations)
+- **Go Integration**: Works with standard Go tooling and development workflows
+- **IDE Support**: Full code completion, refactoring, and static analysis
 
 ## Installation
 
@@ -82,74 +106,59 @@ go tool sqlla
 
 ## Quick Start
 
-1. Define your table structure in Go:
+> **Coming in v3:** The `sqlla init` command will make getting started even easier.
 
+**Current approach:**
+
+1. Install sqlla:
+```bash
+go get github.com/mackee/go-sqlla/v2/cmd/sqlla@latest
+```
+
+2. Define your table structure:
 ```go
-package table
+package record
 
-//go:generate sqlla
+//go:generate go run github.com/mackee/go-sqlla/v2/cmd/sqlla
 
-//sqlla:table people
-type Person struct {
-    ID        uint64 `db:"id"`
-    FirstName string `db:"first_name"`
-    LastName  string `db:"last_name"`
+//sqlla:table users
+type User struct {
+    ID    int64  `db:"id,primarykey,autoincrement"`
+    Name  string `db:"name"`
+    Email string `db:"email"`
 }
 ```
 
-2. Prepare the corresponding DDL as `schema.sql`:
-
-```sql
-CREATE TABLE people (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    first_name TEXT NOT NULL,
-    last_name TEXT NOT NULL
-);
-```
-
-3. Create the SQLite database (`people.db`) using the DDL:
-
+3. Generate the SQL builder:
 ```bash
-sqlite3 people.db < schema.sql
+go generate ./record
 ```
 
-4. Generate the SQL builder code:
-
-```bash
-go generate
-```
-
-5. Use the generated code:
-
+4. Use type-safe SQL operations:
 ```go
-package main
+// Create user
+user, err := record.NewUserSQL().Insert().
+    ValueName("John Doe").
+    ValueEmail("john@example.com").
+    ExecContext(ctx, db)
 
-import (
-    "database/sql"
-    "log"
+// Find user by email
+user, err := record.NewUserSQL().Select().
+    Email("john@example.com").
+    SingleContext(ctx, db)
 
-    "your/package/table"
-    _ "github.com/mattn/go-sqlite3"
-)
+// Update user
+_, err = record.NewUserSQL().Update().
+    SetName("Jane Doe").
+    WhereID(user.ID).
+    ExecContext(ctx, db)
+```
 
-func main() {
-    db, err := sql.Open("sqlite3", "./people.db")
-    if err != nil {
-        log.Fatalf("failed connect database: %s", err)
-    }
-
-    // ORM-style: Fetch a single person by ID using SingleContext
-    ctx := context.Background()
-    person, err := table.NewPersonSQL().Select().ID(1).SingleContext(
-        ctx, db,
-    )
-    if err != nil {
-        log.Fatalf("query exec error: %s", err)
-    }
-
-    log.Printf("id=%d, first_name=%s, last_name=%s",
-        person.ID, person.FirstName, person.LastName)
-}
+**Coming soon in v3:**
+```bash
+sqlla init record    # Creates complete setup
+go generate ./record # Generate SQL builders
+# Ready to use!
 ```
 
 ## Basic Usage
@@ -494,14 +503,14 @@ q := NewUserSQL().Insert().Values(user).Returning("id")
 // Generates: INSERT INTO users (...) VALUES (...) RETURNING id
 ```
 
-## Performance Considerations
+## Design Principles
 
-go-sqlla is designed for performance:
+go-sqlla follows these design principles:
 
-- **No Reflection**: Uses generated code instead of reflection
-- **Prepared Statements**: Uses prepared statements for better performance and security
-- **Minimal Allocations**: Minimizes memory allocations
-- **Compile-Time Checks**: Catches errors at compile time rather than runtime
+- **No Runtime Reflection**: Uses generated code for type safety and predictable behavior
+- **Prepared Statements**: Consistently uses prepared statements for security and efficiency
+- **Compile-Time Validation**: Catches errors during compilation rather than at runtime
+- **Minimal Runtime Overhead**: Generated code aims to be straightforward and efficient
 
 ## Contributing
 
