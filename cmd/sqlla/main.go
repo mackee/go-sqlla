@@ -1,10 +1,14 @@
 package main
 
 import (
+	"bufio"
 	"fmt"
 	"log/slog"
 	"os"
 	"path/filepath"
+	"regexp"
+	"strconv"
+	"strings"
 
 	"github.com/alecthomas/kong"
 	"github.com/mackee/go-sqlla/v2"
@@ -90,17 +94,36 @@ func runInit(cmd InitCmd) error {
 		return fmt.Errorf("failed to create directory %s: %w", cmd.Directory, err)
 	}
 
-	// Generate generate.go
-	generateGoContent := fmt.Sprintf(`//go:build tools
+	// Check Go version to determine the best approach
+	useGoTool := isGo124OrLater()
+	
+	// Generate generate.go with version-appropriate content
+	var generateGoContent string
+	if useGoTool {
+		generateGoContent = fmt.Sprintf(`//go:build tools
+
+package %s
+
+//go:generate go tool sqlla generate --dialect=%s .
+
+// Note: This uses Go 1.24+ tool integration.
+// Make sure to run: go get -tool github.com/mackee/go-sqlla/v3/cmd/sqlla
+// 
+// For Go 1.23 and earlier, use:
+// //go:generate go run github.com/mackee/go-sqlla/v3/cmd/sqlla generate --dialect=%s .
+`, cmd.Package, cmd.Dialect, cmd.Dialect)
+	} else {
+		generateGoContent = fmt.Sprintf(`//go:build tools
 
 package %s
 
 //go:generate go run github.com/mackee/go-sqlla/v3/cmd/sqlla generate --dialect=%s .
 
-// Alternative for Go 1.24+:
-// First: go get -tool github.com/mackee/go-sqlla/v3/cmd/sqlla
-// Then: go generate can use: go tool sqlla generate --dialect=%s .
+// Note: For Go 1.24+, you can use tool integration:
+// First run: go get -tool github.com/mackee/go-sqlla/v3/cmd/sqlla
+// Then use: go tool sqlla generate --dialect=%s .
 `, cmd.Package, cmd.Dialect, cmd.Dialect)
+	}
 
 	generateGoPath := filepath.Join(cmd.Directory, "generate.go")
 	if err := os.WriteFile(generateGoPath, []byte(generateGoContent), 0644); err != nil {
@@ -129,17 +152,91 @@ type User struct {
 		return fmt.Errorf("failed to write user.go: %w", err)
 	}
 
+	// Get Go version info for display
+	major, minor, versionErr := getGoVersion()
+	goVersionStr := "unknown"
+	if versionErr == nil {
+		goVersionStr = fmt.Sprintf("%d.%d", major, minor)
+	}
+	
 	fmt.Printf("✅ Created sqlla project in %s/\n", cmd.Directory)
 	fmt.Printf("📁 Package: %s\n", cmd.Package)
 	fmt.Printf("🗄️  Dialect: %s\n", cmd.Dialect)
+	fmt.Printf("🔧 Go version: %s\n", goVersionStr)
 	fmt.Println()
-	fmt.Println("Next steps:")
-	fmt.Printf("  cd %s\n", cmd.Directory)
-	fmt.Println("  go generate")
-	fmt.Println()
-	fmt.Println("Or use Go 1.24 tool integration:")
-	fmt.Println("  go get -tool github.com/mackee/go-sqlla/v3/cmd/sqlla")
-	fmt.Printf("  cd %s && go tool sqlla generate .\n", cmd.Directory)
+	
+	if useGoTool {
+		fmt.Println("🎉 Go 1.24+ detected! Using tool integration.")
+		fmt.Println()
+		fmt.Println("Next steps:")
+		fmt.Println("  go get -tool github.com/mackee/go-sqlla/v3/cmd/sqlla")
+		fmt.Printf("  cd %s\n", cmd.Directory)
+		fmt.Println("  go generate")
+		fmt.Println()
+		fmt.Println("Alternative (manual):")
+		fmt.Printf("  cd %s && go tool sqlla generate .\n", cmd.Directory)
+	} else {
+		fmt.Println("Next steps:")
+		fmt.Printf("  cd %s\n", cmd.Directory)
+		fmt.Println("  go generate")
+		fmt.Println()
+		fmt.Println("💡 Tip: Upgrade to Go 1.24+ for enhanced tool integration!")
+	}
 
 	return nil
+}
+
+// getGoVersion gets the Go version from go.mod file
+func getGoVersion() (major, minor int, err error) {
+	// Read go.mod file directly
+	goModPath := "go.mod"
+	if _, err := os.Stat(goModPath); os.IsNotExist(err) {
+		return 0, 0, fmt.Errorf("go.mod not found")
+	}
+	
+	file, err := os.Open(goModPath)
+	if err != nil {
+		return 0, 0, fmt.Errorf("failed to open go.mod: %w", err)
+	}
+	defer file.Close()
+	
+	// Regular expression to match "go 1.24" or "go 1.24.0"
+	goVersionRegex := regexp.MustCompile(`^go\s+(\d+)\.(\d+)`)
+	
+	scanner := bufio.NewScanner(file)
+	for scanner.Scan() {
+		line := strings.TrimSpace(scanner.Text())
+		matches := goVersionRegex.FindStringSubmatch(line)
+		if len(matches) >= 3 {
+			major, err = strconv.Atoi(matches[1])
+			if err != nil {
+				return 0, 0, fmt.Errorf("invalid major version: %w", err)
+			}
+			
+			minor, err = strconv.Atoi(matches[2])
+			if err != nil {
+				return 0, 0, fmt.Errorf("invalid minor version: %w", err)
+			}
+			
+			return major, minor, nil
+		}
+	}
+	
+	if err := scanner.Err(); err != nil {
+		return 0, 0, fmt.Errorf("error reading go.mod: %w", err)
+	}
+	
+	// Default to 1.21 if no version specified
+	return 1, 21, nil
+}
+
+// isGo124OrLater checks if the Go version is 1.24 or later
+func isGo124OrLater() bool {
+	major, minor, err := getGoVersion()
+	if err != nil {
+		// If we can't determine the version, assume older version
+		return false
+	}
+	
+	return major > 1 || (major == 1 && minor >= 24)
 }
