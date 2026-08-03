@@ -43,9 +43,8 @@ sqlla aims to be a reliable tool in the Go ecosystem alongside other excellent l
   - [Why sqlla?](#why-sqlla)
   - [Table of Contents](#table-of-contents)
   - [Features](#features)
+  - [Requirements](#requirements)
   - [Installation](#installation)
-    - [For Go 1.23 and earlier](#for-go-123-and-earlier)
-    - [For Go 1.24 and later](#for-go-124-and-later)
   - [Quick Start](#quick-start)
   - [Basic Usage](#basic-usage)
     - [Table Definition](#table-definition)
@@ -82,20 +81,13 @@ sqlla aims to be a reliable tool in the Go ecosystem alongside other excellent l
 - **Go Integration**: Works with standard Go tooling and development workflows
 - **IDE Support**: Full code completion, refactoring, and static analysis
 
+## Requirements
+
+sqlla requires **Go 1.25 or later**.
+
 ## Installation
 
-### For Go 1.23 and earlier
-
-To ensure the sqlla command version matches the version used in your project's go.mod, use the following steps:
-
-```bash
-go get github.com/mackee/go-sqlla/v2/cmd/sqlla@latest
-go run github.com/mackee/go-sqlla/v2/cmd/sqlla
-```
-
-### For Go 1.24 and later
-
-With Go 1.24 and later, you can manage CLI tools under go modules:
+sqlla is managed as a tool dependency of your module, so that the command version always matches the library version in your go.mod:
 
 ```bash
 go get -tool github.com/mackee/go-sqlla/v2/cmd/sqlla
@@ -106,20 +98,25 @@ go tool sqlla
 
 ## Quick Start
 
-> **Coming in v3:** The `sqlla init` command will make getting started even easier.
-
-**Current approach:**
-
-1. Install sqlla:
+1. Register sqlla as a tool of your module:
 ```bash
-go get github.com/mackee/go-sqlla/v2/cmd/sqlla@latest
+go get -tool github.com/mackee/go-sqlla/v2/cmd/sqlla
 ```
 
-2. Define your table structure:
+2. Scaffold a package with `sqlla init`:
+```bash
+go tool sqlla init record
+```
+
+This creates `record/generate.go` with the `go:generate` directive and `record/user.go` with a sample table. Use `--package` and `--dialect` to change the package name and the SQL dialect:
+
+```bash
+go tool sqlla init record --package=domain --dialect=postgresql
+```
+
+3. Define your table structure (`record/user.go`):
 ```go
 package record
-
-//go:generate go run github.com/mackee/go-sqlla/v2/cmd/sqlla
 
 //sqlla:table users
 type User struct {
@@ -129,12 +126,12 @@ type User struct {
 }
 ```
 
-3. Generate the SQL builder:
+4. Generate the SQL builder:
 ```bash
 go generate ./record
 ```
 
-4. Use type-safe SQL operations:
+5. Use type-safe SQL operations:
 ```go
 // Create user
 user, err := record.NewUserSQL().Insert().
@@ -152,13 +149,6 @@ _, err = record.NewUserSQL().Update().
     SetName("Jane Doe").
     WhereID(user.ID).
     ExecContext(ctx, db)
-```
-
-**Coming soon in v3:**
-```bash
-sqlla init record    # Creates complete setup
-go generate ./record # Generate SQL builders
-# Ready to use!
 ```
 
 ## Basic Usage

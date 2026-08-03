@@ -46,7 +46,7 @@ You can use sqlla for type-safe query builder code generation, and optionally us
 
 ## Requirements
 
-- Go 1.22.0 or later
+- Go 1.25 or later
 - [sqlla](https://github.com/mackee/go-sqlla)
 - [go-genddl](https://github.com/mackee/go-genddl)
 - [github.com/mattn/go-sqlite3](https://github.com/mattn/go-sqlite3) (for testing)
