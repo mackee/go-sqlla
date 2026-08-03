@@ -12,6 +12,10 @@ import (
 )
 
 func TestColumnNullT(t *testing.T) {
+	// testdata/nullt/repoa is a standalone module that is not part of go.work,
+	// so it can only be loaded outside of an active workspace.
+	t.Setenv("GOWORK", "off")
+
 	cwd, err := os.Getwd()
 	t.Cleanup(func() {
 		require.NoError(t, os.Chdir(cwd))
