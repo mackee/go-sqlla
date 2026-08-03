@@ -16,10 +16,31 @@ import (
 
 var Version string
 
+// modulePath is this module's import path. Scaffolded code refers to it, so it
+// has to be updated together with the major version in go.mod.
+const modulePath = "github.com/mackee/go-sqlla/v2"
+
+// minGoMajor and minGoMinor are the oldest Go release sqlla supports.
+const (
+	minGoMajor = 1
+	minGoMinor = 25
+)
+
 type CLI struct {
-	Version  bool         `help:"show this version"`
-	Generate GenerateCmd `cmd:"" help:"Generate SQL builder code (default)"`
-	Init     InitCmd      `cmd:"" help:"Initialize sqlla in a directory"`
+	Version  versionFlag `help:"show this version"`
+	Generate GenerateCmd `cmd:"" default:"withargs" help:"Generate SQL builder code (default)"`
+	Init     InitCmd     `cmd:"" help:"Initialize sqlla in a directory"`
+}
+
+// versionFlag prints the version while kong is still resolving the command
+// line, so that --version works without the arguments generate requires.
+type versionFlag bool
+
+func (versionFlag) BeforeReset(app *kong.Kong) error {
+	fmt.Fprintln(app.Stdout, "sqlla - Type safe, reflect free, generative SQL Builder + ORM-like methods")
+	fmt.Fprintf(app.Stdout, "version %s\n", Version)
+	app.Exit(0)
+	return nil
 }
 
 type GenerateCmd struct {
@@ -30,100 +51,67 @@ type GenerateCmd struct {
 	Dialect string   `help:"SQL Dialect" env:"SQLLA_DIALECT" enum:"mysql,sqlite,postgresql" default:"mysql"`
 }
 
+func (c *GenerateCmd) Run() error {
+	opts := sqlla.Options{
+		From:    c.From,
+		DirAll:  c.DirAll,
+		Ext:     c.Ext,
+		Plugins: c.Plugins,
+		Dialect: c.Dialect,
+	}
+	if err := sqlla.Run(opts); err != nil {
+		return fmt.Errorf("failed to generate: %w", err)
+	}
+	return nil
+}
+
 type InitCmd struct {
 	Directory string `arg:"" help:"Directory to initialize"`
 	Package   string `help:"Package name" default:"record"`
 	Dialect   string `help:"SQL Dialect" enum:"mysql,sqlite,postgresql" default:"mysql"`
 }
 
+func (c *InitCmd) Run() error {
+	return runInit(*c)
+}
+
 func main() {
 	var cli CLI
-	ctx := kong.Parse(&cli)
+	ctx := kong.Parse(&cli,
+		kong.Name("sqlla"),
+		kong.Description("Type safe, reflect free, generative SQL Builder + ORM-like methods"),
+	)
 
-	if cli.Version {
-		fmt.Println("sqlla - Type safe, reflect free, generative SQL Builder + ORM-like methods")
-		fmt.Printf("version %s\n", Version)
-		os.Exit(0)
-	}
-
-	switch ctx.Command() {
-	case "generate <from>":
-		opts := sqlla.Options{
-			From:    cli.Generate.From,
-			DirAll:  cli.Generate.DirAll,
-			Ext:     cli.Generate.Ext,
-			Plugins: cli.Generate.Plugins,
-			Dialect: cli.Generate.Dialect,
-		}
-		if err := sqlla.Run(opts); err != nil {
-			slog.Error("occurred error", slog.Any("error", err))
-			os.Exit(1)
-		}
-	case "init <directory>":
-		if err := runInit(cli.Init); err != nil {
-			slog.Error("occurred error", slog.Any("error", err))
-			os.Exit(1)
-		}
-	default:
-		// Default to generate command for backward compatibility
-		if len(os.Args) > 1 && os.Args[1] != "generate" && os.Args[1] != "init" {
-			// Old style command line, convert to generate
-			opts := sqlla.Options{
-				From:    []string{os.Args[1]},
-				DirAll:  false,
-				Ext:     ".gen.go",
-				Plugins: []string{},
-				Dialect: "mysql",
-			}
-			if err := sqlla.Run(opts); err != nil {
-				slog.Error("occurred error", slog.Any("error", err))
-				os.Exit(1)
-			}
-		}
+	if err := ctx.Run(); err != nil {
+		slog.Error("occurred error", slog.Any("error", err))
+		os.Exit(1)
 	}
 }
 
 func runInit(cmd InitCmd) error {
-	// Check if go.mod exists in current directory
-	if _, err := os.Stat("go.mod"); os.IsNotExist(err) {
-		return fmt.Errorf("go.mod not found in current directory. Please run this command in a Go module root")
+	major, minor, err := getGoVersion()
+	if err != nil {
+		return fmt.Errorf("failed to detect the Go version of the current module: %w", err)
+	}
+	if major < minGoMajor || (major == minGoMajor && minor < minGoMinor) {
+		return fmt.Errorf("sqlla requires Go %d.%d or later, but go.mod declares go %d.%d", minGoMajor, minGoMinor, major, minor)
 	}
 
-	// Create directory
 	if err := os.MkdirAll(cmd.Directory, 0755); err != nil {
 		return fmt.Errorf("failed to create directory %s: %w", cmd.Directory, err)
 	}
 
-	// Check Go version to determine the best approach
-	useGoTool := isGo124OrLater()
-	
-	// Generate generate.go with version-appropriate content
-	var generateGoContent string
-	if useGoTool {
-		generateGoContent = fmt.Sprintf(`//go:build tools
+	// The directive lives in a file without build constraints, otherwise
+	// go generate skips it. --dir-all makes sqlla pick up every table in the
+	// package instead of only the file that holds the directive.
+	generateGoContent := fmt.Sprintf(`package %s
 
-package %s
+// Register the sqlla command in go.mod once with:
+//
+//	go get -tool %s/cmd/sqlla
 
-//go:generate go tool sqlla generate --dialect=%s .
-
-// Note: This uses Go 1.24+ tool integration.
-// Make sure to run: go get -tool github.com/mackee/go-sqlla/v3/cmd/sqlla
-// 
-// For Go 1.23 and earlier, use:
-// //go:generate go run github.com/mackee/go-sqlla/v3/cmd/sqlla generate --dialect=%s .
-`, cmd.Package, cmd.Dialect, cmd.Dialect)
-	} else {
-		generateGoContent = fmt.Sprintf(`//go:build tools
-
-package %s
-
-//go:generate go run github.com/mackee/go-sqlla/v3/cmd/sqlla generate --dialect=%s .
-
-// Note: For Go 1.24+, you can use tool integration:
-// First run: go get -tool github.com/mackee/go-sqlla/v3/cmd/sqlla
-// Then use: go tool sqlla generate --dialect=%s .
-`, cmd.Package, cmd.Dialect, cmd.Dialect)
-	}
+//go:generate go tool sqlla generate --dialect=%s --dir-all
+`, cmd.Package, modulePath, cmd.Dialect)
 
 	generateGoPath := filepath.Join(cmd.Directory, "generate.go")
 	if err := os.WriteFile(generateGoPath, []byte(generateGoContent), 0644); err != nil {
@@ -133,17 +121,15 @@ package %s
 	// Generate user.go (sample table)
 	userGoContent := fmt.Sprintf(`package %s
 
-import (
-	"time"
-)
+import "time"
 
 //sqlla:table users
 type User struct {
-	ID        int64     ` + "`db:\"id,primarykey,autoincrement\"`" + `
-	Name      string    ` + "`db:\"name\"`" + `
-	Email     string    ` + "`db:\"email\"`" + `
-	CreatedAt time.Time ` + "`db:\"created_at\"`" + `
-	UpdatedAt time.Time ` + "`db:\"updated_at\"`" + `
+	ID        int64     `+"`db:\"id,primarykey,autoincrement\"`"+`
+	Name      string    `+"`db:\"name\"`"+`
+	Email     string    `+"`db:\"email\"`"+`
+	CreatedAt time.Time `+"`db:\"created_at\"`"+`
+	UpdatedAt time.Time `+"`db:\"updated_at\"`"+`
 }
 `, cmd.Package)
 
@@ -152,91 +138,49 @@ type User struct {
 		return fmt.Errorf("failed to write user.go: %w", err)
 	}
 
-	// Get Go version info for display
-	major, minor, versionErr := getGoVersion()
-	goVersionStr := "unknown"
-	if versionErr == nil {
-		goVersionStr = fmt.Sprintf("%d.%d", major, minor)
-	}
-	
 	fmt.Printf("✅ Created sqlla project in %s/\n", cmd.Directory)
 	fmt.Printf("📁 Package: %s\n", cmd.Package)
 	fmt.Printf("🗄️  Dialect: %s\n", cmd.Dialect)
-	fmt.Printf("🔧 Go version: %s\n", goVersionStr)
+	fmt.Printf("🔧 Go version: %d.%d\n", major, minor)
 	fmt.Println()
-	
-	if useGoTool {
-		fmt.Println("🎉 Go 1.24+ detected! Using tool integration.")
-		fmt.Println()
-		fmt.Println("Next steps:")
-		fmt.Println("  go get -tool github.com/mackee/go-sqlla/v3/cmd/sqlla")
-		fmt.Printf("  cd %s\n", cmd.Directory)
-		fmt.Println("  go generate")
-		fmt.Println()
-		fmt.Println("Alternative (manual):")
-		fmt.Printf("  cd %s && go tool sqlla generate .\n", cmd.Directory)
-	} else {
-		fmt.Println("Next steps:")
-		fmt.Printf("  cd %s\n", cmd.Directory)
-		fmt.Println("  go generate")
-		fmt.Println()
-		fmt.Println("💡 Tip: Upgrade to Go 1.24+ for enhanced tool integration!")
-	}
+	fmt.Println("Next steps:")
+	fmt.Printf("  go get -tool %s/cmd/sqlla\n", modulePath)
+	fmt.Printf("  go generate ./%s\n", strings.TrimPrefix(filepath.ToSlash(cmd.Directory), "./"))
 
 	return nil
 }
 
-// getGoVersion gets the Go version from go.mod file
+// goVersionRegex matches the version in a go directive, e.g. "go 1.25" or "go 1.25.0".
+var goVersionRegex = regexp.MustCompile(`^go\s+(\d+)\.(\d+)`)
+
+// getGoVersion reads the go directive of the go.mod in the current directory.
 func getGoVersion() (major, minor int, err error) {
-	// Read go.mod file directly
-	goModPath := "go.mod"
-	if _, err := os.Stat(goModPath); os.IsNotExist(err) {
-		return 0, 0, fmt.Errorf("go.mod not found")
-	}
-	
-	file, err := os.Open(goModPath)
+	file, err := os.Open("go.mod")
 	if err != nil {
+		if os.IsNotExist(err) {
+			return 0, 0, fmt.Errorf("go.mod not found in current directory. Please run this command in a Go module root")
+		}
 		return 0, 0, fmt.Errorf("failed to open go.mod: %w", err)
 	}
 	defer file.Close()
-	
-	// Regular expression to match "go 1.24" or "go 1.24.0"
-	goVersionRegex := regexp.MustCompile(`^go\s+(\d+)\.(\d+)`)
-	
+
 	scanner := bufio.NewScanner(file)
 	for scanner.Scan() {
-		line := strings.TrimSpace(scanner.Text())
-		matches := goVersionRegex.FindStringSubmatch(line)
-		if len(matches) >= 3 {
-			major, err = strconv.Atoi(matches[1])
-			if err != nil {
-				return 0, 0, fmt.Errorf("invalid major version: %w", err)
-			}
-			
-			minor, err = strconv.Atoi(matches[2])
-			if err != nil {
-				return 0, 0, fmt.Errorf("invalid minor version: %w", err)
-			}
-			
-			return major, minor, nil
+		matches := goVersionRegex.FindStringSubmatch(strings.TrimSpace(scanner.Text()))
+		if matches == nil {
+			continue
 		}
+		if major, err = strconv.Atoi(matches[1]); err != nil {
+			return 0, 0, fmt.Errorf("invalid major version: %w", err)
+		}
+		if minor, err = strconv.Atoi(matches[2]); err != nil {
+			return 0, 0, fmt.Errorf("invalid minor version: %w", err)
+		}
+		return major, minor, nil
 	}
-	
 	if err := scanner.Err(); err != nil {
 		return 0, 0, fmt.Errorf("error reading go.mod: %w", err)
 	}
-	
-	// Default to 1.21 if no version specified
-	return 1, 21, nil
-}
 
-// isGo124OrLater checks if the Go version is 1.24 or later
-func isGo124OrLater() bool {
-	major, minor, err := getGoVersion()
-	if err != nil {
-		// If we can't determine the version, assume older version
-		return false
-	}
-	
-	return major > 1 || (major == 1 && minor >= 24)
+	return 0, 0, fmt.Errorf("no go directive found in go.mod")
 }

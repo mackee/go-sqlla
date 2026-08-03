@@ -1,6 +1,8 @@
 package main
 
 import (
+	"bytes"
+	"go/format"
 	"os"
 	"path/filepath"
 	"strings"
@@ -37,14 +39,44 @@ func TestRunInit(t *testing.T) {
 		}
 	})
 
-	// Create go.mod for subsequent tests
-	goModContent := `module testproject
+	t.Run("Error when go.mod declares an unsupported version", func(t *testing.T) {
+		writeGoMod(t, "go 1.24\n")
 
-go 1.22
-`
-	if err := os.WriteFile("go.mod", []byte(goModContent), 0644); err != nil {
-		t.Fatalf("Failed to create go.mod: %v", err)
-	}
+		cmd := InitCmd{
+			Directory: "oldgo",
+			Package:   "record",
+			Dialect:   "mysql",
+		}
+
+		err := runInit(cmd)
+		if err == nil {
+			t.Fatal("Expected error when go.mod declares go 1.24")
+		}
+		if !strings.Contains(err.Error(), "requires Go 1.25 or later") {
+			t.Errorf("Expected error about the minimum Go version, got: %v", err)
+		}
+	})
+
+	t.Run("Error when go.mod has no go directive", func(t *testing.T) {
+		writeGoMod(t, "")
+
+		cmd := InitCmd{
+			Directory: "nodirective",
+			Package:   "record",
+			Dialect:   "mysql",
+		}
+
+		err := runInit(cmd)
+		if err == nil {
+			t.Fatal("Expected error when go.mod has no go directive")
+		}
+		if !strings.Contains(err.Error(), "no go directive") {
+			t.Errorf("Expected error about the missing go directive, got: %v", err)
+		}
+	})
+
+	// Create a supported go.mod for the remaining tests
+	writeGoMod(t, "go 1.25\n")
 
 	t.Run("Successful init with default values", func(t *testing.T) {
 		cmd := InitCmd{
@@ -70,15 +102,13 @@ go 1.22
 			t.Fatalf("Failed to read generate.go: %v", err)
 		}
 
-		expectedGenerate := `//go:build tools
+		expectedGenerate := `package record
 
-package record
+// Register the sqlla command in go.mod once with:
+//
+//	go get -tool github.com/mackee/go-sqlla/v2/cmd/sqlla
 
-//go:generate go run github.com/mackee/go-sqlla/v3/cmd/sqlla generate --dialect=mysql .
-
-// Note: For Go 1.24+, you can use tool integration:
-// First run: go get -tool github.com/mackee/go-sqlla/v3/cmd/sqlla
-// Then use: go tool sqlla generate --dialect=mysql .
+//go:generate go tool sqlla generate --dialect=mysql --dir-all
 `
 		if string(generateGoContent) != expectedGenerate {
 			t.Errorf("generate.go content mismatch.\nExpected:\n%s\nGot:\n%s", expectedGenerate, string(generateGoContent))
@@ -100,6 +130,36 @@ package record
 		}
 		if !strings.Contains(userGoStr, "type User struct") {
 			t.Error("user.go should contain User struct")
+		}
+		if !strings.Contains(userGoStr, "`db:\"id,primarykey,autoincrement\"`") {
+			t.Error("user.go should contain the primary key column tag")
+		}
+	})
+
+	t.Run("Generated files are gofmt clean", func(t *testing.T) {
+		cmd := InitCmd{
+			Directory: "formatted",
+			Package:   "formatted",
+			Dialect:   "mysql",
+		}
+
+		if err := runInit(cmd); err != nil {
+			t.Fatalf("runInit failed: %v", err)
+		}
+
+		for _, name := range []string{"generate.go", "user.go"} {
+			path := filepath.Join("formatted", name)
+			src, err := os.ReadFile(path)
+			if err != nil {
+				t.Fatalf("Failed to read %s: %v", name, err)
+			}
+			formatted, err := format.Source(src)
+			if err != nil {
+				t.Fatalf("%s is not valid Go source: %v", name, err)
+			}
+			if !bytes.Equal(src, formatted) {
+				t.Errorf("%s is not gofmt clean.\nExpected:\n%s\nGot:\n%s", name, formatted, src)
+			}
 		}
 	})
 
@@ -160,57 +220,54 @@ package record
 			t.Fatalf("runInit should not fail when directory exists: %v", err)
 		}
 	})
-
-	t.Run("Go 1.24 behavior test", func(t *testing.T) {
-		// Create go.mod with Go 1.24
-		goMod124Content := `module testproject124
-
-go 1.24
-`
-		if err := os.WriteFile("go.mod", []byte(goMod124Content), 0644); err != nil {
-			t.Fatalf("Failed to create go.mod with 1.24: %v", err)
-		}
-
-		cmd := InitCmd{
-			Directory: "go124test",
-			Package:   "models",
-			Dialect:   "postgresql",
-		}
-
-		err := runInit(cmd)
-		if err != nil {
-			t.Fatalf("runInit failed for Go 1.24: %v", err)
-		}
-
-		// Check that it generates go tool version
-		generateGoPath := filepath.Join("go124test", "generate.go")
-		generateGoContent, err := os.ReadFile(generateGoPath)
-		if err != nil {
-			t.Fatalf("Failed to read generate.go for Go 1.24: %v", err)
-		}
-
-		generateGoStr := string(generateGoContent)
-		if !strings.Contains(generateGoStr, "go tool sqlla generate") {
-			t.Error("Go 1.24 version should use 'go tool sqlla generate'")
-		}
-		if !strings.Contains(generateGoStr, "This uses Go 1.24+ tool integration") {
-			t.Error("Go 1.24 version should contain Go 1.24+ message")
-		}
-	})
 }
 
-func TestGoVersionParsing(t *testing.T) {
-	// Test the version parsing functions
-	// Since we can't easily mock the packages.Load call in tests,
-	// we'll test the version comparison logic separately.
-	
-	t.Run("isGo124OrLater detection", func(t *testing.T) {
-		// This will test against the actual go.mod in the test directory
-		// The temp directory has go 1.22, so it should return false
-		result := isGo124OrLater()
-		// Should be false for Go 1.22
-		if result {
-			t.Error("Expected false for Go version < 1.24")
-		}
-	})
+func TestGetGoVersion(t *testing.T) {
+	tests := []struct {
+		name      string
+		directive string
+		major     int
+		minor     int
+	}{
+		{name: "major and minor", directive: "go 1.25\n", major: 1, minor: 25},
+		{name: "with patch version", directive: "go 1.26.1\n", major: 1, minor: 26},
+		{name: "future major", directive: "go 2.0\n", major: 2, minor: 0},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			chdirTemp(t)
+			writeGoMod(t, tt.directive)
+
+			major, minor, err := getGoVersion()
+			if err != nil {
+				t.Fatalf("getGoVersion failed: %v", err)
+			}
+			if major != tt.major || minor != tt.minor {
+				t.Errorf("got %d.%d, want %d.%d", major, minor, tt.major, tt.minor)
+			}
+		})
+	}
+}
+
+// chdirTemp moves into a fresh temporary directory for the duration of the test.
+func chdirTemp(t *testing.T) {
+	t.Helper()
+	originalDir, err := os.Getwd()
+	if err != nil {
+		t.Fatalf("Failed to get current directory: %v", err)
+	}
+	t.Cleanup(func() { os.Chdir(originalDir) })
+	if err := os.Chdir(t.TempDir()); err != nil {
+		t.Fatalf("Failed to change to temp directory: %v", err)
+	}
+}
+
+// writeGoMod writes a go.mod holding the given directive into the current directory.
+func writeGoMod(t *testing.T, directive string) {
+	t.Helper()
+	content := "module testproject\n\n" + directive
+	if err := os.WriteFile("go.mod", []byte(content), 0644); err != nil {
+		t.Fatalf("Failed to create go.mod: %v", err)
+	}
 }
