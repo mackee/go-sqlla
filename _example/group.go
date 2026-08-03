@@ -5,7 +5,7 @@ import (
 	"time"
 )
 
-//go:generate go run github.com/mackee/go-sqlla/v2/cmd/sqlla --plugins plugins/*.tmpl
+//go:generate go tool sqlla --plugins plugins/*.tmpl
 
 type GroupID uint64
 

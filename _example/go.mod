@@ -1,6 +1,6 @@
 module github.com/mackee/go-sqlla/_example
 
-go 1.24.2
+go 1.25.0
 
 replace github.com/mackee/go-sqlla/v2 => ../
 
@@ -8,8 +8,8 @@ require (
 	github.com/go-sql-driver/mysql v1.8.1
 	github.com/google/go-cmp v0.6.0
 	github.com/jackc/pgx/v5 v5.7.2
-	github.com/mackee/go-genddl v0.0.0-20240912022326-fade26b3e8ea
-	github.com/mackee/go-sqlla/v2 v2.0.0-00010101000000-000000000000
+	github.com/mackee/go-genddl v0.0.0-20250714062348-8a4891bb01ff
+	github.com/mackee/go-sqlla/v2 v2.15.0
 	github.com/mattn/go-sqlite3 v1.14.9
 	github.com/ory/dockertest/v3 v3.11.0
 	github.com/pgvector/pgvector-go v0.2.2
@@ -51,10 +51,15 @@ require (
 	github.com/xeipuuv/gojsonreference v0.0.0-20180127040603-bd5ef7bd5415 // indirect
 	github.com/xeipuuv/gojsonschema v1.2.0 // indirect
 	golang.org/x/crypto v0.35.0 // indirect
-	golang.org/x/mod v0.21.0 // indirect
-	golang.org/x/sync v0.11.0 // indirect
-	golang.org/x/sys v0.30.0 // indirect
+	golang.org/x/mod v0.38.0 // indirect
+	golang.org/x/sync v0.22.0 // indirect
+	golang.org/x/sys v0.47.0 // indirect
 	golang.org/x/text v0.22.0 // indirect
-	golang.org/x/tools v0.25.0 // indirect
+	golang.org/x/tools v0.48.0 // indirect
 	gopkg.in/yaml.v2 v2.4.0 // indirect
+)
+
+tool (
+	github.com/mackee/go-genddl/cmd/genddl
+	github.com/mackee/go-sqlla/v2/cmd/sqlla
 )

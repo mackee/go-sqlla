@@ -1,4 +1,4 @@
 package postgresql
 
-//go:generate go run github.com/mackee/go-sqlla/v2/cmd/sqlla --dialect=postgresql --dir-all
-//go:generate go run github.com/mackee/go-genddl/cmd/genddl -outpath=./postgresql.sql -driver=pg
+//go:generate go tool sqlla --dialect=postgresql --dir-all
+//go:generate go tool genddl -outpath=./postgresql.sql -driver=pg

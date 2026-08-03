@@ -6,7 +6,7 @@ import (
 	"github.com/mackee/go-genddl/index"
 )
 
-//go:generate go run github.com/mackee/go-sqlla/v2/cmd/sqlla
+//go:generate go tool sqlla
 //go:generate go tool genddl -outpath=./schema.sql -driver=sqlite3
 
 //genddl:table users
