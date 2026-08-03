@@ -13,21 +13,21 @@ import (
 	"github.com/mackee/go-sqlla/v2"
 )
 
-type usersSQL struct {
+type userSQL struct {
 	where sqlla.Where
 }
 
-func NewUsersSQL() usersSQL {
-	q := usersSQL{}
+func NewUserSQL() userSQL {
+	q := userSQL{}
 	return q
 }
 
-var usersAllColumns = []string{
+var userAllColumns = []string{
 	"`id`", "`name`", "`email`", "`age`", "`is_active`", "`created_at`", "`updated_at`",
 }
 
-type usersSelectSQL struct {
-	usersSQL
+type userSelectSQL struct {
+	userSQL
 	Columns     []string
 	order       sqlla.OrderWithColumn
 	limit       *uint64
@@ -42,10 +42,10 @@ type usersSelectSQL struct {
 	isForUpdate bool
 }
 
-func (q usersSQL) Select() usersSelectSQL {
-	return usersSelectSQL{
+func (q userSQL) Select() userSelectSQL {
+	return userSelectSQL{
 		q,
-		usersAllColumns,
+		userAllColumns,
 		nil,
 		nil,
 		nil,
@@ -59,7 +59,7 @@ func (q usersSQL) Select() usersSelectSQL {
 	}
 }
 
-func (q usersSelectSQL) Or(qs ...usersSelectSQL) usersSelectSQL {
+func (q userSelectSQL) Or(qs ...userSelectSQL) userSelectSQL {
 	ws := make([]sqlla.Where, 0, len(qs))
 	for _, q := range qs {
 		ws = append(ws, q.where)
@@ -68,27 +68,27 @@ func (q usersSelectSQL) Or(qs ...usersSelectSQL) usersSelectSQL {
 	return q
 }
 
-func (q usersSelectSQL) Limit(l uint64) usersSelectSQL {
+func (q userSelectSQL) Limit(l uint64) userSelectSQL {
 	q.limit = &l
 	return q
 }
 
-func (q usersSelectSQL) Offset(o uint64) usersSelectSQL {
+func (q userSelectSQL) Offset(o uint64) userSelectSQL {
 	q.offset = &o
 	return q
 }
 
-func (q usersSelectSQL) ForUpdate() usersSelectSQL {
+func (q userSelectSQL) ForUpdate() userSelectSQL {
 	q.isForUpdate = true
 	return q
 }
 
-func (q usersSelectSQL) TableAlias(alias string) usersSelectSQL {
+func (q userSelectSQL) TableAlias(alias string) userSelectSQL {
 	q.tableAlias = "`" + alias + "`"
 	return q
 }
 
-func (q usersSelectSQL) SetColumns(columns ...string) usersSelectSQL {
+func (q userSelectSQL) SetColumns(columns ...string) userSelectSQL {
 	q.Columns = make([]string, 0, len(columns))
 	for _, column := range columns {
 		if strings.ContainsAny(column, "(."+"`") {
@@ -100,25 +100,25 @@ func (q usersSelectSQL) SetColumns(columns ...string) usersSelectSQL {
 	return q
 }
 
-func (q usersSelectSQL) JoinClause(clause string) usersSelectSQL {
+func (q userSelectSQL) JoinClause(clause string) userSelectSQL {
 	q.joinClauses = append(q.joinClauses, clause)
 	return q
 }
 
-func (q usersSelectSQL) AdditionalWhereClause(clause string, args ...interface{}) usersSelectSQL {
+func (q userSelectSQL) AdditionalWhereClause(clause string, args ...interface{}) userSelectSQL {
 	q.additionalWhereClause = clause
 	q.additionalWhereClauseArgs = args
 	return q
 }
 
-func (q usersSelectSQL) appendColumnPrefix(column string) string {
+func (q userSelectSQL) appendColumnPrefix(column string) string {
 	if q.tableAlias == "" || strings.ContainsAny(column, "(.") {
 		return column
 	}
 	return q.tableAlias + "." + column
 }
 
-func (q usersSelectSQL) GroupBy(columns ...string) usersSelectSQL {
+func (q userSelectSQL) GroupBy(columns ...string) userSelectSQL {
 	q.groupByColumns = make([]string, 0, len(columns))
 	for _, column := range columns {
 		if strings.ContainsAny(column, "(."+"`") {
@@ -130,131 +130,131 @@ func (q usersSelectSQL) GroupBy(columns ...string) usersSelectSQL {
 	return q
 }
 
-func (q usersSelectSQL) ID(v int64, exprs ...sqlla.Operator) usersSelectSQL {
+func (q userSelectSQL) ID(v int64, exprs ...sqlla.Operator) userSelectSQL {
 	where := sqlla.ExprValue[int64]{Value: v, Op: sqlla.Operators(exprs), Column: q.appendColumnPrefix("`id`")}
 	q.where = append(q.where, where)
 	return q
 }
 
-func (q usersSelectSQL) IDIn(vs ...int64) usersSelectSQL {
+func (q userSelectSQL) IDIn(vs ...int64) userSelectSQL {
 	where := sqlla.ExprMultiValue[int64]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("`id`")}
 	q.where = append(q.where, where)
 	return q
 }
 
-func (q usersSelectSQL) PkColumn(pk int64, exprs ...sqlla.Operator) usersSelectSQL {
+func (q userSelectSQL) PkColumn(pk int64, exprs ...sqlla.Operator) userSelectSQL {
 	v := int64(pk)
 	return q.ID(v, exprs...)
 }
 
-func (q usersSelectSQL) OrderByID(order sqlla.Order) usersSelectSQL {
+func (q userSelectSQL) OrderByID(order sqlla.Order) userSelectSQL {
 	q.order = order.WithColumn(q.appendColumnPrefix("`id`"))
 	return q
 }
 
-func (q usersSelectSQL) Name(v string, exprs ...sqlla.Operator) usersSelectSQL {
+func (q userSelectSQL) Name(v string, exprs ...sqlla.Operator) userSelectSQL {
 	where := sqlla.ExprValue[string]{Value: v, Op: sqlla.Operators(exprs), Column: q.appendColumnPrefix("`name`")}
 	q.where = append(q.where, where)
 	return q
 }
 
-func (q usersSelectSQL) NameIn(vs ...string) usersSelectSQL {
+func (q userSelectSQL) NameIn(vs ...string) userSelectSQL {
 	where := sqlla.ExprMultiValue[string]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("`name`")}
 	q.where = append(q.where, where)
 	return q
 }
 
-func (q usersSelectSQL) OrderByName(order sqlla.Order) usersSelectSQL {
+func (q userSelectSQL) OrderByName(order sqlla.Order) userSelectSQL {
 	q.order = order.WithColumn(q.appendColumnPrefix("`name`"))
 	return q
 }
 
-func (q usersSelectSQL) Email(v string, exprs ...sqlla.Operator) usersSelectSQL {
+func (q userSelectSQL) Email(v string, exprs ...sqlla.Operator) userSelectSQL {
 	where := sqlla.ExprValue[string]{Value: v, Op: sqlla.Operators(exprs), Column: q.appendColumnPrefix("`email`")}
 	q.where = append(q.where, where)
 	return q
 }
 
-func (q usersSelectSQL) EmailIn(vs ...string) usersSelectSQL {
+func (q userSelectSQL) EmailIn(vs ...string) userSelectSQL {
 	where := sqlla.ExprMultiValue[string]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("`email`")}
 	q.where = append(q.where, where)
 	return q
 }
 
-func (q usersSelectSQL) OrderByEmail(order sqlla.Order) usersSelectSQL {
+func (q userSelectSQL) OrderByEmail(order sqlla.Order) userSelectSQL {
 	q.order = order.WithColumn(q.appendColumnPrefix("`email`"))
 	return q
 }
 
-func (q usersSelectSQL) Age(v int, exprs ...sqlla.Operator) usersSelectSQL {
+func (q userSelectSQL) Age(v int, exprs ...sqlla.Operator) userSelectSQL {
 	where := sqlla.ExprValue[int]{Value: v, Op: sqlla.Operators(exprs), Column: q.appendColumnPrefix("`age`")}
 	q.where = append(q.where, where)
 	return q
 }
 
-func (q usersSelectSQL) AgeIn(vs ...int) usersSelectSQL {
+func (q userSelectSQL) AgeIn(vs ...int) userSelectSQL {
 	where := sqlla.ExprMultiValue[int]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("`age`")}
 	q.where = append(q.where, where)
 	return q
 }
 
-func (q usersSelectSQL) OrderByAge(order sqlla.Order) usersSelectSQL {
+func (q userSelectSQL) OrderByAge(order sqlla.Order) userSelectSQL {
 	q.order = order.WithColumn(q.appendColumnPrefix("`age`"))
 	return q
 }
 
-func (q usersSelectSQL) IsActive(v bool, exprs ...sqlla.Operator) usersSelectSQL {
+func (q userSelectSQL) IsActive(v bool, exprs ...sqlla.Operator) userSelectSQL {
 	where := sqlla.ExprValue[bool]{Value: v, Op: sqlla.Operators(exprs), Column: q.appendColumnPrefix("`is_active`")}
 	q.where = append(q.where, where)
 	return q
 }
 
-func (q usersSelectSQL) IsActiveIn(vs ...bool) usersSelectSQL {
+func (q userSelectSQL) IsActiveIn(vs ...bool) userSelectSQL {
 	where := sqlla.ExprMultiValue[bool]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("`is_active`")}
 	q.where = append(q.where, where)
 	return q
 }
 
-func (q usersSelectSQL) OrderByIsActive(order sqlla.Order) usersSelectSQL {
+func (q userSelectSQL) OrderByIsActive(order sqlla.Order) userSelectSQL {
 	q.order = order.WithColumn(q.appendColumnPrefix("`is_active`"))
 	return q
 }
 
-func (q usersSelectSQL) CreatedAt(v time.Time, exprs ...sqlla.Operator) usersSelectSQL {
+func (q userSelectSQL) CreatedAt(v time.Time, exprs ...sqlla.Operator) userSelectSQL {
 	where := sqlla.ExprValue[time.Time]{Value: v, Op: sqlla.Operators(exprs), Column: q.appendColumnPrefix("`created_at`")}
 	q.where = append(q.where, where)
 	return q
 }
 
-func (q usersSelectSQL) CreatedAtIn(vs ...time.Time) usersSelectSQL {
+func (q userSelectSQL) CreatedAtIn(vs ...time.Time) userSelectSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("`created_at`")}
 	q.where = append(q.where, where)
 	return q
 }
 
-func (q usersSelectSQL) OrderByCreatedAt(order sqlla.Order) usersSelectSQL {
+func (q userSelectSQL) OrderByCreatedAt(order sqlla.Order) userSelectSQL {
 	q.order = order.WithColumn(q.appendColumnPrefix("`created_at`"))
 	return q
 }
 
-func (q usersSelectSQL) UpdatedAt(v time.Time, exprs ...sqlla.Operator) usersSelectSQL {
+func (q userSelectSQL) UpdatedAt(v time.Time, exprs ...sqlla.Operator) userSelectSQL {
 	where := sqlla.ExprValue[time.Time]{Value: v, Op: sqlla.Operators(exprs), Column: q.appendColumnPrefix("`updated_at`")}
 	q.where = append(q.where, where)
 	return q
 }
 
-func (q usersSelectSQL) UpdatedAtIn(vs ...time.Time) usersSelectSQL {
+func (q userSelectSQL) UpdatedAtIn(vs ...time.Time) userSelectSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("`updated_at`")}
 	q.where = append(q.where, where)
 	return q
 }
 
-func (q usersSelectSQL) OrderByUpdatedAt(order sqlla.Order) usersSelectSQL {
+func (q userSelectSQL) OrderByUpdatedAt(order sqlla.Order) userSelectSQL {
 	q.order = order.WithColumn(q.appendColumnPrefix("`updated_at`"))
 	return q
 }
 
-func (q usersSelectSQL) ToSql() (string, []interface{}, error) {
+func (q userSelectSQL) ToSql() (string, []interface{}, error) {
 	columns := strings.Join(q.Columns, ", ")
 	wheres, vs, err := q.where.ToSql()
 	if err != nil {
@@ -310,11 +310,11 @@ func (q usersSelectSQL) ToSql() (string, []interface{}, error) {
 	return query + ";", vs, nil
 }
 
-func (s User) Select() usersSelectSQL {
-	return NewUsersSQL().Select().ID(s.ID)
+func (s User) Select() userSelectSQL {
+	return NewUserSQL().Select().ID(s.ID)
 }
-func (q usersSelectSQL) Single(db sqlla.DB) (User, error) {
-	q.Columns = usersAllColumns
+func (q userSelectSQL) Single(db sqlla.DB) (User, error) {
+	q.Columns = userAllColumns
 	query, args, err := q.ToSql()
 	if err != nil {
 		return User{}, err
@@ -324,8 +324,8 @@ func (q usersSelectSQL) Single(db sqlla.DB) (User, error) {
 	return q.Scan(row)
 }
 
-func (q usersSelectSQL) SingleContext(ctx context.Context, db sqlla.DB) (User, error) {
-	q.Columns = usersAllColumns
+func (q userSelectSQL) SingleContext(ctx context.Context, db sqlla.DB) (User, error) {
+	q.Columns = userAllColumns
 	query, args, err := q.ToSql()
 	if err != nil {
 		return User{}, err
@@ -335,9 +335,9 @@ func (q usersSelectSQL) SingleContext(ctx context.Context, db sqlla.DB) (User, e
 	return q.Scan(row)
 }
 
-func (q usersSelectSQL) All(db sqlla.DB) ([]User, error) {
+func (q userSelectSQL) All(db sqlla.DB) ([]User, error) {
 	rs := make([]User, 0, 10)
-	q.Columns = usersAllColumns
+	q.Columns = userAllColumns
 	query, args, err := q.ToSql()
 	if err != nil {
 		return nil, err
@@ -358,9 +358,9 @@ func (q usersSelectSQL) All(db sqlla.DB) ([]User, error) {
 	return rs, nil
 }
 
-func (q usersSelectSQL) AllContext(ctx context.Context, db sqlla.DB) ([]User, error) {
+func (q userSelectSQL) AllContext(ctx context.Context, db sqlla.DB) ([]User, error) {
 	rs := make([]User, 0, 10)
-	q.Columns = usersAllColumns
+	q.Columns = userAllColumns
 	query, args, err := q.ToSql()
 	if err != nil {
 		return nil, err
@@ -381,7 +381,7 @@ func (q usersSelectSQL) AllContext(ctx context.Context, db sqlla.DB) ([]User, er
 	return rs, nil
 }
 
-func (q usersSelectSQL) Scan(s sqlla.Scanner) (User, error) {
+func (q userSelectSQL) Scan(s sqlla.Scanner) (User, error) {
 	var row User
 	err := s.Scan(
 		&row.ID,
@@ -403,7 +403,7 @@ func (q usersSelectSQL) Scan(s sqlla.Scanner) (User, error) {
 //
 // closer is a function that closes the row reader object. Execution of this function is idempotent.
 // Be sure to call it when you are done using iter.Seq2.
-func (q usersSelectSQL) IterContext(ctx context.Context, db sqlla.DB) (func(func(User, error) bool), func() error) {
+func (q userSelectSQL) IterContext(ctx context.Context, db sqlla.DB) (func(func(User, error) bool), func() error) {
 	var rowClose func() error
 	closer := func() error {
 		if rowClose != nil {
@@ -414,7 +414,7 @@ func (q usersSelectSQL) IterContext(ctx context.Context, db sqlla.DB) (func(func
 		return nil
 	}
 
-	q.Columns = usersAllColumns
+	q.Columns = userAllColumns
 	query, args, err := q.ToSql()
 	return func(yield func(User, error) bool) {
 		if err != nil {
@@ -438,142 +438,142 @@ func (q usersSelectSQL) IterContext(ctx context.Context, db sqlla.DB) (func(func
 	}, closer
 }
 
-type usersUpdateSQL struct {
-	usersSQL
+type userUpdateSQL struct {
+	userSQL
 	setMap  sqlla.SetMap
 	Columns []string
 }
 
-func (q usersSQL) Update() usersUpdateSQL {
-	return usersUpdateSQL{
-		usersSQL: q,
-		setMap:   sqlla.SetMap{},
+func (q userSQL) Update() userUpdateSQL {
+	return userUpdateSQL{
+		userSQL: q,
+		setMap:  sqlla.SetMap{},
 	}
 }
 
-func (q usersUpdateSQL) SetID(v int64) usersUpdateSQL {
+func (q userUpdateSQL) SetID(v int64) userUpdateSQL {
 	q.setMap["`id`"] = v
 	return q
 }
 
-func (q usersUpdateSQL) WhereID(v int64, exprs ...sqlla.Operator) usersUpdateSQL {
+func (q userUpdateSQL) WhereID(v int64, exprs ...sqlla.Operator) userUpdateSQL {
 	where := sqlla.ExprValue[int64]{Value: v, Op: sqlla.Operators(exprs), Column: "`id`"}
 	q.where = append(q.where, where)
 	return q
 }
 
-func (q usersUpdateSQL) WhereIDIn(vs ...int64) usersUpdateSQL {
+func (q userUpdateSQL) WhereIDIn(vs ...int64) userUpdateSQL {
 	where := sqlla.ExprMultiValue[int64]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`id`"}
 	q.where = append(q.where, where)
 	return q
 }
 
-func (q usersUpdateSQL) SetName(v string) usersUpdateSQL {
+func (q userUpdateSQL) SetName(v string) userUpdateSQL {
 	q.setMap["`name`"] = v
 	return q
 }
 
-func (q usersUpdateSQL) WhereName(v string, exprs ...sqlla.Operator) usersUpdateSQL {
+func (q userUpdateSQL) WhereName(v string, exprs ...sqlla.Operator) userUpdateSQL {
 	where := sqlla.ExprValue[string]{Value: v, Op: sqlla.Operators(exprs), Column: "`name`"}
 	q.where = append(q.where, where)
 	return q
 }
 
-func (q usersUpdateSQL) WhereNameIn(vs ...string) usersUpdateSQL {
+func (q userUpdateSQL) WhereNameIn(vs ...string) userUpdateSQL {
 	where := sqlla.ExprMultiValue[string]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`name`"}
 	q.where = append(q.where, where)
 	return q
 }
 
-func (q usersUpdateSQL) SetEmail(v string) usersUpdateSQL {
+func (q userUpdateSQL) SetEmail(v string) userUpdateSQL {
 	q.setMap["`email`"] = v
 	return q
 }
 
-func (q usersUpdateSQL) WhereEmail(v string, exprs ...sqlla.Operator) usersUpdateSQL {
+func (q userUpdateSQL) WhereEmail(v string, exprs ...sqlla.Operator) userUpdateSQL {
 	where := sqlla.ExprValue[string]{Value: v, Op: sqlla.Operators(exprs), Column: "`email`"}
 	q.where = append(q.where, where)
 	return q
 }
 
-func (q usersUpdateSQL) WhereEmailIn(vs ...string) usersUpdateSQL {
+func (q userUpdateSQL) WhereEmailIn(vs ...string) userUpdateSQL {
 	where := sqlla.ExprMultiValue[string]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`email`"}
 	q.where = append(q.where, where)
 	return q
 }
 
-func (q usersUpdateSQL) SetAge(v int) usersUpdateSQL {
+func (q userUpdateSQL) SetAge(v int) userUpdateSQL {
 	q.setMap["`age`"] = v
 	return q
 }
 
-func (q usersUpdateSQL) WhereAge(v int, exprs ...sqlla.Operator) usersUpdateSQL {
+func (q userUpdateSQL) WhereAge(v int, exprs ...sqlla.Operator) userUpdateSQL {
 	where := sqlla.ExprValue[int]{Value: v, Op: sqlla.Operators(exprs), Column: "`age`"}
 	q.where = append(q.where, where)
 	return q
 }
 
-func (q usersUpdateSQL) WhereAgeIn(vs ...int) usersUpdateSQL {
+func (q userUpdateSQL) WhereAgeIn(vs ...int) userUpdateSQL {
 	where := sqlla.ExprMultiValue[int]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`age`"}
 	q.where = append(q.where, where)
 	return q
 }
 
-func (q usersUpdateSQL) SetIsActive(v bool) usersUpdateSQL {
+func (q userUpdateSQL) SetIsActive(v bool) userUpdateSQL {
 	q.setMap["`is_active`"] = v
 	return q
 }
 
-func (q usersUpdateSQL) WhereIsActive(v bool, exprs ...sqlla.Operator) usersUpdateSQL {
+func (q userUpdateSQL) WhereIsActive(v bool, exprs ...sqlla.Operator) userUpdateSQL {
 	where := sqlla.ExprValue[bool]{Value: v, Op: sqlla.Operators(exprs), Column: "`is_active`"}
 	q.where = append(q.where, where)
 	return q
 }
 
-func (q usersUpdateSQL) WhereIsActiveIn(vs ...bool) usersUpdateSQL {
+func (q userUpdateSQL) WhereIsActiveIn(vs ...bool) userUpdateSQL {
 	where := sqlla.ExprMultiValue[bool]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`is_active`"}
 	q.where = append(q.where, where)
 	return q
 }
 
-func (q usersUpdateSQL) SetCreatedAt(v time.Time) usersUpdateSQL {
+func (q userUpdateSQL) SetCreatedAt(v time.Time) userUpdateSQL {
 	q.setMap["`created_at`"] = v
 	return q
 }
 
-func (q usersUpdateSQL) WhereCreatedAt(v time.Time, exprs ...sqlla.Operator) usersUpdateSQL {
+func (q userUpdateSQL) WhereCreatedAt(v time.Time, exprs ...sqlla.Operator) userUpdateSQL {
 	where := sqlla.ExprValue[time.Time]{Value: v, Op: sqlla.Operators(exprs), Column: "`created_at`"}
 	q.where = append(q.where, where)
 	return q
 }
 
-func (q usersUpdateSQL) WhereCreatedAtIn(vs ...time.Time) usersUpdateSQL {
+func (q userUpdateSQL) WhereCreatedAtIn(vs ...time.Time) userUpdateSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`created_at`"}
 	q.where = append(q.where, where)
 	return q
 }
 
-func (q usersUpdateSQL) SetUpdatedAt(v time.Time) usersUpdateSQL {
+func (q userUpdateSQL) SetUpdatedAt(v time.Time) userUpdateSQL {
 	q.setMap["`updated_at`"] = v
 	return q
 }
 
-func (q usersUpdateSQL) WhereUpdatedAt(v time.Time, exprs ...sqlla.Operator) usersUpdateSQL {
+func (q userUpdateSQL) WhereUpdatedAt(v time.Time, exprs ...sqlla.Operator) userUpdateSQL {
 	where := sqlla.ExprValue[time.Time]{Value: v, Op: sqlla.Operators(exprs), Column: "`updated_at`"}
 	q.where = append(q.where, where)
 	return q
 }
 
-func (q usersUpdateSQL) WhereUpdatedAtIn(vs ...time.Time) usersUpdateSQL {
+func (q userUpdateSQL) WhereUpdatedAtIn(vs ...time.Time) userUpdateSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`updated_at`"}
 	q.where = append(q.where, where)
 	return q
 }
 
-func (q usersUpdateSQL) ToSql() (string, []interface{}, error) {
+func (q userUpdateSQL) ToSql() (string, []interface{}, error) {
 	var err error
 	var s interface{} = User{}
-	if t, ok := s.(usersDefaultUpdateHooker); ok {
+	if t, ok := s.(userDefaultUpdateHooker); ok {
 		q, err = t.DefaultUpdateHook(q)
 		if err != nil {
 			return "", []interface{}{}, err
@@ -595,25 +595,15 @@ func (q usersUpdateSQL) ToSql() (string, []interface{}, error) {
 
 	return query + ";", append(svs, wvs...), nil
 }
-func (s User) Update() usersUpdateSQL {
-	return NewUsersSQL().Update().WhereID(s.ID)
+func (s User) Update() userUpdateSQL {
+	return NewUserSQL().Update().WhereID(s.ID)
 }
 
-func (q usersUpdateSQL) Exec(db sqlla.DB) ([]User, error) {
-	query, args, err := q.ToSql()
-	if err != nil {
-		return nil, err
-	}
-	_, err = db.Exec(query, args...)
-	if err != nil {
-		return nil, err
-	}
-	qq := q.usersSQL
-
-	return qq.Select().All(db)
+func (q userUpdateSQL) Exec(db sqlla.DB) ([]User, error) {
+	return q.ExecContext(context.Background(), db)
 }
 
-func (q usersUpdateSQL) ExecContext(ctx context.Context, db sqlla.DB) ([]User, error) {
+func (q userUpdateSQL) ExecContext(ctx context.Context, db sqlla.DB) ([]User, error) {
 	query, args, err := q.ToSql()
 	if err != nil {
 		return nil, err
@@ -622,75 +612,79 @@ func (q usersUpdateSQL) ExecContext(ctx context.Context, db sqlla.DB) ([]User, e
 	if err != nil {
 		return nil, err
 	}
-	qq := q.usersSQL
+	qq := q.userSQL
 
 	return qq.Select().AllContext(ctx, db)
 }
 
-type usersDefaultUpdateHooker interface {
-	DefaultUpdateHook(usersUpdateSQL) (usersUpdateSQL, error)
+type userDefaultUpdateHooker interface {
+	DefaultUpdateHook(userUpdateSQL) (userUpdateSQL, error)
 }
 
-type usersInsertSQL struct {
-	usersSQL
+type userInsertSQL struct {
+	userSQL
 	setMap  sqlla.SetMap
 	Columns []string
 }
 
-func (q usersSQL) Insert() usersInsertSQL {
-	return usersInsertSQL{
-		usersSQL: q,
-		setMap:   sqlla.SetMap{},
+func (q userSQL) Insert() userInsertSQL {
+	return userInsertSQL{
+		userSQL: q,
+		setMap:  sqlla.SetMap{},
 	}
 }
 
-func (q usersInsertSQL) ValueID(v int64) usersInsertSQL {
+func (q userInsertSQL) ValueID(v int64) userInsertSQL {
 	q.setMap["`id`"] = v
 	return q
 }
 
-func (q usersInsertSQL) ValueName(v string) usersInsertSQL {
+func (q userInsertSQL) ValueName(v string) userInsertSQL {
 	q.setMap["`name`"] = v
 	return q
 }
 
-func (q usersInsertSQL) ValueEmail(v string) usersInsertSQL {
+func (q userInsertSQL) ValueEmail(v string) userInsertSQL {
 	q.setMap["`email`"] = v
 	return q
 }
 
-func (q usersInsertSQL) ValueAge(v int) usersInsertSQL {
+func (q userInsertSQL) ValueAge(v int) userInsertSQL {
 	q.setMap["`age`"] = v
 	return q
 }
 
-func (q usersInsertSQL) ValueIsActive(v bool) usersInsertSQL {
+func (q userInsertSQL) ValueIsActive(v bool) userInsertSQL {
 	q.setMap["`is_active`"] = v
 	return q
 }
 
-func (q usersInsertSQL) ValueCreatedAt(v time.Time) usersInsertSQL {
+func (q userInsertSQL) ValueCreatedAt(v time.Time) userInsertSQL {
 	q.setMap["`created_at`"] = v
 	return q
 }
 
-func (q usersInsertSQL) ValueUpdatedAt(v time.Time) usersInsertSQL {
+func (q userInsertSQL) ValueUpdatedAt(v time.Time) userInsertSQL {
 	q.setMap["`updated_at`"] = v
 	return q
 }
 
-func (q usersInsertSQL) ToSql() (string, []any, error) {
-	query, vs, err := q.usersInsertSQLToSql()
+func (q userInsertSQL) ToSql() (string, []any, error) {
+	query, vs, err := q.userInsertSQLToSql()
 	if err != nil {
 		return "", []any{}, err
 	}
 	return query + ";", vs, nil
 }
 
-func (q usersInsertSQL) usersInsertSQLToSql() (string, []any, error) {
+func (q userInsertSQL) rowsNum() int {
+	return 1
+}
+
+func (q userInsertSQL) userInsertSQLToSql() (string, []any, error) {
 	var err error
 	var s interface{} = User{}
-	if t, ok := s.(usersDefaultInsertHooker); ok {
+	if t, ok := s.(userDefaultInsertHooker); ok {
 		q, err = t.DefaultInsertHook(q)
 		if err != nil {
 			return "", []any{}, err
@@ -705,23 +699,11 @@ func (q usersInsertSQL) usersInsertSQLToSql() (string, []any, error) {
 	return query, vs, nil
 }
 
-func (q usersInsertSQL) Exec(db sqlla.DB) (User, error) {
-	query, args, err := q.ToSql()
-	if err != nil {
-		return User{}, err
-	}
-	result, err := db.Exec(query, args...)
-	if err != nil {
-		return User{}, err
-	}
-	id, err := result.LastInsertId()
-	if err != nil {
-		return User{}, err
-	}
-	return NewUsersSQL().Select().PkColumn(id).Single(db)
+func (q userInsertSQL) Exec(db sqlla.DB) (User, error) {
+	return q.ExecContext(context.Background(), db)
 }
 
-func (q usersInsertSQL) ExecContext(ctx context.Context, db sqlla.DB) (User, error) {
+func (q userInsertSQL) ExecContext(ctx context.Context, db sqlla.DB) (User, error) {
 	query, args, err := q.ToSql()
 	if err != nil {
 		return User{}, err
@@ -734,10 +716,10 @@ func (q usersInsertSQL) ExecContext(ctx context.Context, db sqlla.DB) (User, err
 	if err != nil {
 		return User{}, err
 	}
-	return NewUsersSQL().Select().PkColumn(id).SingleContext(ctx, db)
+	return NewUserSQL().Select().PkColumn(id).SingleContext(ctx, db)
 }
 
-func (q usersInsertSQL) ExecContextWithoutSelect(ctx context.Context, db sqlla.DB) (sql.Result, error) {
+func (q userInsertSQL) ExecContextWithoutSelect(ctx context.Context, db sqlla.DB) (sql.Result, error) {
 	query, args, err := q.ToSql()
 	if err != nil {
 		return nil, err
@@ -746,37 +728,42 @@ func (q usersInsertSQL) ExecContextWithoutSelect(ctx context.Context, db sqlla.D
 	return result, err
 }
 
-type usersDefaultInsertHooker interface {
-	DefaultInsertHook(usersInsertSQL) (usersInsertSQL, error)
+type userDefaultInsertHooker interface {
+	DefaultInsertHook(userInsertSQL) (userInsertSQL, error)
 }
 
-type usersInsertSQLToSqler interface {
-	usersInsertSQLToSql() (string, []any, error)
+type userInsertSQLToSqler interface {
+	rowsNum() int
+	userInsertSQLToSql() (string, []any, error)
 }
 
-type usersBulkInsertSQL struct {
-	insertSQLs []usersInsertSQL
+type userBulkInsertSQL struct {
+	insertSQLs []userInsertSQL
 }
 
-func (q usersSQL) BulkInsert() *usersBulkInsertSQL {
-	return &usersBulkInsertSQL{
-		insertSQLs: []usersInsertSQL{},
+func (q userSQL) BulkInsert() *userBulkInsertSQL {
+	return &userBulkInsertSQL{
+		insertSQLs: []userInsertSQL{},
 	}
 }
 
-func (q *usersBulkInsertSQL) Append(iqs ...usersInsertSQL) {
+func (q *userBulkInsertSQL) Append(iqs ...userInsertSQL) {
 	q.insertSQLs = append(q.insertSQLs, iqs...)
 }
 
-func (q *usersBulkInsertSQL) usersInsertSQLToSql() (string, []any, error) {
+func (q *userBulkInsertSQL) rowsNum() int {
+	return len(q.insertSQLs)
+}
+
+func (q *userBulkInsertSQL) userInsertSQLToSql() (string, []any, error) {
 	if len(q.insertSQLs) == 0 {
-		return "", []any{}, fmt.Errorf("sqlla: This usersBulkInsertSQL's InsertSQL was empty")
+		return "", []any{}, fmt.Errorf("sqlla: This userBulkInsertSQL's InsertSQL was empty")
 	}
-	iqs := make([]usersInsertSQL, len(q.insertSQLs))
+	iqs := make([]userInsertSQL, len(q.insertSQLs))
 	copy(iqs, q.insertSQLs)
 
 	var s interface{} = User{}
-	if t, ok := s.(usersDefaultInsertHooker); ok {
+	if t, ok := s.(userDefaultInsertHooker); ok {
 		for i, iq := range iqs {
 			var err error
 			iq, err = t.DefaultInsertHook(iq)
@@ -799,14 +786,14 @@ func (q *usersBulkInsertSQL) usersInsertSQLToSql() (string, []any, error) {
 	return "INSERT INTO " + "`users`" + " " + query, vs, nil
 }
 
-func (q *usersBulkInsertSQL) ToSql() (string, []any, error) {
-	query, vs, err := q.usersInsertSQLToSql()
+func (q *userBulkInsertSQL) ToSql() (string, []any, error) {
+	query, vs, err := q.userInsertSQLToSql()
 	if err != nil {
 		return "", []any{}, err
 	}
 	return query + ";", vs, nil
 }
-func (q *usersBulkInsertSQL) ExecContext(ctx context.Context, db sqlla.DB) (sql.Result, error) {
+func (q *userBulkInsertSQL) ExecContext(ctx context.Context, db sqlla.DB) (sql.Result, error) {
 	query, args, err := q.ToSql()
 	if err != nil {
 		return nil, err
@@ -815,134 +802,134 @@ func (q *usersBulkInsertSQL) ExecContext(ctx context.Context, db sqlla.DB) (sql.
 	return result, err
 }
 
-type usersInsertOnDuplicateKeyUpdateSQL struct {
-	insertSQL               usersInsertSQLToSqler
+type userInsertOnDuplicateKeyUpdateSQL struct {
+	insertSQL               userInsertSQLToSqler
 	onDuplicateKeyUpdateMap sqlla.SetMap
 }
 
-func (q usersInsertSQL) OnDuplicateKeyUpdate() usersInsertOnDuplicateKeyUpdateSQL {
-	return usersInsertOnDuplicateKeyUpdateSQL{
+func (q userInsertSQL) OnDuplicateKeyUpdate() userInsertOnDuplicateKeyUpdateSQL {
+	return userInsertOnDuplicateKeyUpdateSQL{
 		insertSQL:               q,
 		onDuplicateKeyUpdateMap: sqlla.SetMap{},
 	}
 }
 
-func (q usersInsertOnDuplicateKeyUpdateSQL) ValueOnUpdateID(v int64) usersInsertOnDuplicateKeyUpdateSQL {
+func (q userInsertOnDuplicateKeyUpdateSQL) ValueOnUpdateID(v int64) userInsertOnDuplicateKeyUpdateSQL {
 	q.onDuplicateKeyUpdateMap["`id`"] = v
 	return q
 }
 
-func (q usersInsertOnDuplicateKeyUpdateSQL) RawValueOnUpdateID(v sqlla.SetMapRawValue) usersInsertOnDuplicateKeyUpdateSQL {
+func (q userInsertOnDuplicateKeyUpdateSQL) RawValueOnUpdateID(v sqlla.SetMapRawValue) userInsertOnDuplicateKeyUpdateSQL {
 	q.onDuplicateKeyUpdateMap["`id`"] = v
 	return q
 }
 
-func (q usersInsertOnDuplicateKeyUpdateSQL) SameOnUpdateID() usersInsertOnDuplicateKeyUpdateSQL {
+func (q userInsertOnDuplicateKeyUpdateSQL) SameOnUpdateID() userInsertOnDuplicateKeyUpdateSQL {
 	q.onDuplicateKeyUpdateMap["`id`"] = sqlla.SetMapRawValue("VALUES(" + "`id`" + ")")
 	return q
 }
 
-func (q usersInsertOnDuplicateKeyUpdateSQL) ValueOnUpdateName(v string) usersInsertOnDuplicateKeyUpdateSQL {
+func (q userInsertOnDuplicateKeyUpdateSQL) ValueOnUpdateName(v string) userInsertOnDuplicateKeyUpdateSQL {
 	q.onDuplicateKeyUpdateMap["`name`"] = v
 	return q
 }
 
-func (q usersInsertOnDuplicateKeyUpdateSQL) RawValueOnUpdateName(v sqlla.SetMapRawValue) usersInsertOnDuplicateKeyUpdateSQL {
+func (q userInsertOnDuplicateKeyUpdateSQL) RawValueOnUpdateName(v sqlla.SetMapRawValue) userInsertOnDuplicateKeyUpdateSQL {
 	q.onDuplicateKeyUpdateMap["`name`"] = v
 	return q
 }
 
-func (q usersInsertOnDuplicateKeyUpdateSQL) SameOnUpdateName() usersInsertOnDuplicateKeyUpdateSQL {
+func (q userInsertOnDuplicateKeyUpdateSQL) SameOnUpdateName() userInsertOnDuplicateKeyUpdateSQL {
 	q.onDuplicateKeyUpdateMap["`name`"] = sqlla.SetMapRawValue("VALUES(" + "`name`" + ")")
 	return q
 }
 
-func (q usersInsertOnDuplicateKeyUpdateSQL) ValueOnUpdateEmail(v string) usersInsertOnDuplicateKeyUpdateSQL {
+func (q userInsertOnDuplicateKeyUpdateSQL) ValueOnUpdateEmail(v string) userInsertOnDuplicateKeyUpdateSQL {
 	q.onDuplicateKeyUpdateMap["`email`"] = v
 	return q
 }
 
-func (q usersInsertOnDuplicateKeyUpdateSQL) RawValueOnUpdateEmail(v sqlla.SetMapRawValue) usersInsertOnDuplicateKeyUpdateSQL {
+func (q userInsertOnDuplicateKeyUpdateSQL) RawValueOnUpdateEmail(v sqlla.SetMapRawValue) userInsertOnDuplicateKeyUpdateSQL {
 	q.onDuplicateKeyUpdateMap["`email`"] = v
 	return q
 }
 
-func (q usersInsertOnDuplicateKeyUpdateSQL) SameOnUpdateEmail() usersInsertOnDuplicateKeyUpdateSQL {
+func (q userInsertOnDuplicateKeyUpdateSQL) SameOnUpdateEmail() userInsertOnDuplicateKeyUpdateSQL {
 	q.onDuplicateKeyUpdateMap["`email`"] = sqlla.SetMapRawValue("VALUES(" + "`email`" + ")")
 	return q
 }
 
-func (q usersInsertOnDuplicateKeyUpdateSQL) ValueOnUpdateAge(v int) usersInsertOnDuplicateKeyUpdateSQL {
+func (q userInsertOnDuplicateKeyUpdateSQL) ValueOnUpdateAge(v int) userInsertOnDuplicateKeyUpdateSQL {
 	q.onDuplicateKeyUpdateMap["`age`"] = v
 	return q
 }
 
-func (q usersInsertOnDuplicateKeyUpdateSQL) RawValueOnUpdateAge(v sqlla.SetMapRawValue) usersInsertOnDuplicateKeyUpdateSQL {
+func (q userInsertOnDuplicateKeyUpdateSQL) RawValueOnUpdateAge(v sqlla.SetMapRawValue) userInsertOnDuplicateKeyUpdateSQL {
 	q.onDuplicateKeyUpdateMap["`age`"] = v
 	return q
 }
 
-func (q usersInsertOnDuplicateKeyUpdateSQL) SameOnUpdateAge() usersInsertOnDuplicateKeyUpdateSQL {
+func (q userInsertOnDuplicateKeyUpdateSQL) SameOnUpdateAge() userInsertOnDuplicateKeyUpdateSQL {
 	q.onDuplicateKeyUpdateMap["`age`"] = sqlla.SetMapRawValue("VALUES(" + "`age`" + ")")
 	return q
 }
 
-func (q usersInsertOnDuplicateKeyUpdateSQL) ValueOnUpdateIsActive(v bool) usersInsertOnDuplicateKeyUpdateSQL {
+func (q userInsertOnDuplicateKeyUpdateSQL) ValueOnUpdateIsActive(v bool) userInsertOnDuplicateKeyUpdateSQL {
 	q.onDuplicateKeyUpdateMap["`is_active`"] = v
 	return q
 }
 
-func (q usersInsertOnDuplicateKeyUpdateSQL) RawValueOnUpdateIsActive(v sqlla.SetMapRawValue) usersInsertOnDuplicateKeyUpdateSQL {
+func (q userInsertOnDuplicateKeyUpdateSQL) RawValueOnUpdateIsActive(v sqlla.SetMapRawValue) userInsertOnDuplicateKeyUpdateSQL {
 	q.onDuplicateKeyUpdateMap["`is_active`"] = v
 	return q
 }
 
-func (q usersInsertOnDuplicateKeyUpdateSQL) SameOnUpdateIsActive() usersInsertOnDuplicateKeyUpdateSQL {
+func (q userInsertOnDuplicateKeyUpdateSQL) SameOnUpdateIsActive() userInsertOnDuplicateKeyUpdateSQL {
 	q.onDuplicateKeyUpdateMap["`is_active`"] = sqlla.SetMapRawValue("VALUES(" + "`is_active`" + ")")
 	return q
 }
 
-func (q usersInsertOnDuplicateKeyUpdateSQL) ValueOnUpdateCreatedAt(v time.Time) usersInsertOnDuplicateKeyUpdateSQL {
+func (q userInsertOnDuplicateKeyUpdateSQL) ValueOnUpdateCreatedAt(v time.Time) userInsertOnDuplicateKeyUpdateSQL {
 	q.onDuplicateKeyUpdateMap["`created_at`"] = v
 	return q
 }
 
-func (q usersInsertOnDuplicateKeyUpdateSQL) RawValueOnUpdateCreatedAt(v sqlla.SetMapRawValue) usersInsertOnDuplicateKeyUpdateSQL {
+func (q userInsertOnDuplicateKeyUpdateSQL) RawValueOnUpdateCreatedAt(v sqlla.SetMapRawValue) userInsertOnDuplicateKeyUpdateSQL {
 	q.onDuplicateKeyUpdateMap["`created_at`"] = v
 	return q
 }
 
-func (q usersInsertOnDuplicateKeyUpdateSQL) SameOnUpdateCreatedAt() usersInsertOnDuplicateKeyUpdateSQL {
+func (q userInsertOnDuplicateKeyUpdateSQL) SameOnUpdateCreatedAt() userInsertOnDuplicateKeyUpdateSQL {
 	q.onDuplicateKeyUpdateMap["`created_at`"] = sqlla.SetMapRawValue("VALUES(" + "`created_at`" + ")")
 	return q
 }
 
-func (q usersInsertOnDuplicateKeyUpdateSQL) ValueOnUpdateUpdatedAt(v time.Time) usersInsertOnDuplicateKeyUpdateSQL {
+func (q userInsertOnDuplicateKeyUpdateSQL) ValueOnUpdateUpdatedAt(v time.Time) userInsertOnDuplicateKeyUpdateSQL {
 	q.onDuplicateKeyUpdateMap["`updated_at`"] = v
 	return q
 }
 
-func (q usersInsertOnDuplicateKeyUpdateSQL) RawValueOnUpdateUpdatedAt(v sqlla.SetMapRawValue) usersInsertOnDuplicateKeyUpdateSQL {
+func (q userInsertOnDuplicateKeyUpdateSQL) RawValueOnUpdateUpdatedAt(v sqlla.SetMapRawValue) userInsertOnDuplicateKeyUpdateSQL {
 	q.onDuplicateKeyUpdateMap["`updated_at`"] = v
 	return q
 }
 
-func (q usersInsertOnDuplicateKeyUpdateSQL) SameOnUpdateUpdatedAt() usersInsertOnDuplicateKeyUpdateSQL {
+func (q userInsertOnDuplicateKeyUpdateSQL) SameOnUpdateUpdatedAt() userInsertOnDuplicateKeyUpdateSQL {
 	q.onDuplicateKeyUpdateMap["`updated_at`"] = sqlla.SetMapRawValue("VALUES(" + "`updated_at`" + ")")
 	return q
 }
 
-func (q usersInsertOnDuplicateKeyUpdateSQL) ToSql() (string, []interface{}, error) {
+func (q userInsertOnDuplicateKeyUpdateSQL) ToSql() (string, []interface{}, error) {
 	var err error
 	var s interface{} = User{}
-	if t, ok := s.(usersDefaultInsertOnDuplicateKeyUpdateHooker); ok {
+	if t, ok := s.(userDefaultInsertOnDuplicateKeyUpdateHooker); ok {
 		q, err = t.DefaultInsertOnDuplicateKeyUpdateHook(q)
 		if err != nil {
 			return "", []interface{}{}, err
 		}
 	}
 
-	query, vs, err := q.insertSQL.usersInsertSQLToSql()
+	query, vs, err := q.insertSQL.userInsertSQLToSql()
 	if err != nil {
 		return "", []interface{}{}, err
 	}
@@ -957,7 +944,7 @@ func (q usersInsertOnDuplicateKeyUpdateSQL) ToSql() (string, []interface{}, erro
 	return query + ";", vs, nil
 }
 
-func (q usersInsertOnDuplicateKeyUpdateSQL) ExecContext(ctx context.Context, db sqlla.DB) (User, error) {
+func (q userInsertOnDuplicateKeyUpdateSQL) ExecContext(ctx context.Context, db sqlla.DB) (User, error) {
 	query, args, err := q.ToSql()
 	if err != nil {
 		return User{}, err
@@ -970,10 +957,10 @@ func (q usersInsertOnDuplicateKeyUpdateSQL) ExecContext(ctx context.Context, db 
 	if err != nil {
 		return User{}, err
 	}
-	return NewUsersSQL().Select().PkColumn(id).SingleContext(ctx, db)
+	return NewUserSQL().Select().PkColumn(id).SingleContext(ctx, db)
 }
 
-func (q usersInsertOnDuplicateKeyUpdateSQL) ExecContextWithoutSelect(ctx context.Context, db sqlla.DB) (sql.Result, error) {
+func (q userInsertOnDuplicateKeyUpdateSQL) ExecContextWithoutSelect(ctx context.Context, db sqlla.DB) (sql.Result, error) {
 	query, args, err := q.ToSql()
 	if err != nil {
 		return nil, err
@@ -982,112 +969,112 @@ func (q usersInsertOnDuplicateKeyUpdateSQL) ExecContextWithoutSelect(ctx context
 	return result, err
 }
 
-type usersDefaultInsertOnDuplicateKeyUpdateHooker interface {
-	DefaultInsertOnDuplicateKeyUpdateHook(usersInsertOnDuplicateKeyUpdateSQL) (usersInsertOnDuplicateKeyUpdateSQL, error)
+type userDefaultInsertOnDuplicateKeyUpdateHooker interface {
+	DefaultInsertOnDuplicateKeyUpdateHook(userInsertOnDuplicateKeyUpdateSQL) (userInsertOnDuplicateKeyUpdateSQL, error)
 }
 
-func (q *usersBulkInsertSQL) OnDuplicateKeyUpdate() usersInsertOnDuplicateKeyUpdateSQL {
-	return usersInsertOnDuplicateKeyUpdateSQL{
+func (q *userBulkInsertSQL) OnDuplicateKeyUpdate() userInsertOnDuplicateKeyUpdateSQL {
+	return userInsertOnDuplicateKeyUpdateSQL{
 		insertSQL:               q,
 		onDuplicateKeyUpdateMap: sqlla.SetMap{},
 	}
 }
 
-type usersDeleteSQL struct {
-	usersSQL
+type userDeleteSQL struct {
+	userSQL
 }
 
-func (q usersSQL) Delete() usersDeleteSQL {
-	return usersDeleteSQL{
+func (q userSQL) Delete() userDeleteSQL {
+	return userDeleteSQL{
 		q,
 	}
 }
 
-func (q usersDeleteSQL) ID(v int64, exprs ...sqlla.Operator) usersDeleteSQL {
+func (q userDeleteSQL) ID(v int64, exprs ...sqlla.Operator) userDeleteSQL {
 	where := sqlla.ExprValue[int64]{Value: v, Op: sqlla.Operators(exprs), Column: "`id`"}
 	q.where = append(q.where, where)
 	return q
 }
 
-func (q usersDeleteSQL) IDIn(vs ...int64) usersDeleteSQL {
+func (q userDeleteSQL) IDIn(vs ...int64) userDeleteSQL {
 	where := sqlla.ExprMultiValue[int64]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`id`"}
 	q.where = append(q.where, where)
 	return q
 }
 
-func (q usersDeleteSQL) Name(v string, exprs ...sqlla.Operator) usersDeleteSQL {
+func (q userDeleteSQL) Name(v string, exprs ...sqlla.Operator) userDeleteSQL {
 	where := sqlla.ExprValue[string]{Value: v, Op: sqlla.Operators(exprs), Column: "`name`"}
 	q.where = append(q.where, where)
 	return q
 }
 
-func (q usersDeleteSQL) NameIn(vs ...string) usersDeleteSQL {
+func (q userDeleteSQL) NameIn(vs ...string) userDeleteSQL {
 	where := sqlla.ExprMultiValue[string]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`name`"}
 	q.where = append(q.where, where)
 	return q
 }
 
-func (q usersDeleteSQL) Email(v string, exprs ...sqlla.Operator) usersDeleteSQL {
+func (q userDeleteSQL) Email(v string, exprs ...sqlla.Operator) userDeleteSQL {
 	where := sqlla.ExprValue[string]{Value: v, Op: sqlla.Operators(exprs), Column: "`email`"}
 	q.where = append(q.where, where)
 	return q
 }
 
-func (q usersDeleteSQL) EmailIn(vs ...string) usersDeleteSQL {
+func (q userDeleteSQL) EmailIn(vs ...string) userDeleteSQL {
 	where := sqlla.ExprMultiValue[string]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`email`"}
 	q.where = append(q.where, where)
 	return q
 }
 
-func (q usersDeleteSQL) Age(v int, exprs ...sqlla.Operator) usersDeleteSQL {
+func (q userDeleteSQL) Age(v int, exprs ...sqlla.Operator) userDeleteSQL {
 	where := sqlla.ExprValue[int]{Value: v, Op: sqlla.Operators(exprs), Column: "`age`"}
 	q.where = append(q.where, where)
 	return q
 }
 
-func (q usersDeleteSQL) AgeIn(vs ...int) usersDeleteSQL {
+func (q userDeleteSQL) AgeIn(vs ...int) userDeleteSQL {
 	where := sqlla.ExprMultiValue[int]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`age`"}
 	q.where = append(q.where, where)
 	return q
 }
 
-func (q usersDeleteSQL) IsActive(v bool, exprs ...sqlla.Operator) usersDeleteSQL {
+func (q userDeleteSQL) IsActive(v bool, exprs ...sqlla.Operator) userDeleteSQL {
 	where := sqlla.ExprValue[bool]{Value: v, Op: sqlla.Operators(exprs), Column: "`is_active`"}
 	q.where = append(q.where, where)
 	return q
 }
 
-func (q usersDeleteSQL) IsActiveIn(vs ...bool) usersDeleteSQL {
+func (q userDeleteSQL) IsActiveIn(vs ...bool) userDeleteSQL {
 	where := sqlla.ExprMultiValue[bool]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`is_active`"}
 	q.where = append(q.where, where)
 	return q
 }
 
-func (q usersDeleteSQL) CreatedAt(v time.Time, exprs ...sqlla.Operator) usersDeleteSQL {
+func (q userDeleteSQL) CreatedAt(v time.Time, exprs ...sqlla.Operator) userDeleteSQL {
 	where := sqlla.ExprValue[time.Time]{Value: v, Op: sqlla.Operators(exprs), Column: "`created_at`"}
 	q.where = append(q.where, where)
 	return q
 }
 
-func (q usersDeleteSQL) CreatedAtIn(vs ...time.Time) usersDeleteSQL {
+func (q userDeleteSQL) CreatedAtIn(vs ...time.Time) userDeleteSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`created_at`"}
 	q.where = append(q.where, where)
 	return q
 }
 
-func (q usersDeleteSQL) UpdatedAt(v time.Time, exprs ...sqlla.Operator) usersDeleteSQL {
+func (q userDeleteSQL) UpdatedAt(v time.Time, exprs ...sqlla.Operator) userDeleteSQL {
 	where := sqlla.ExprValue[time.Time]{Value: v, Op: sqlla.Operators(exprs), Column: "`updated_at`"}
 	q.where = append(q.where, where)
 	return q
 }
 
-func (q usersDeleteSQL) UpdatedAtIn(vs ...time.Time) usersDeleteSQL {
+func (q userDeleteSQL) UpdatedAtIn(vs ...time.Time) userDeleteSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`updated_at`"}
 	q.where = append(q.where, where)
 	return q
 }
 
-func (q usersDeleteSQL) ToSql() (string, []interface{}, error) {
+func (q userDeleteSQL) ToSql() (string, []interface{}, error) {
 	wheres, vs, err := q.where.ToSql()
 	if err != nil {
 		return "", nil, err
@@ -1101,7 +1088,7 @@ func (q usersDeleteSQL) ToSql() (string, []interface{}, error) {
 	return query + ";", vs, nil
 }
 
-func (q usersDeleteSQL) Exec(db sqlla.DB) (sql.Result, error) {
+func (q userDeleteSQL) Exec(db sqlla.DB) (sql.Result, error) {
 	query, args, err := q.ToSql()
 	if err != nil {
 		return nil, err
@@ -1109,7 +1096,7 @@ func (q usersDeleteSQL) Exec(db sqlla.DB) (sql.Result, error) {
 	return db.Exec(query, args...)
 }
 
-func (q usersDeleteSQL) ExecContext(ctx context.Context, db sqlla.DB) (sql.Result, error) {
+func (q userDeleteSQL) ExecContext(ctx context.Context, db sqlla.DB) (sql.Result, error) {
 	query, args, err := q.ToSql()
 	if err != nil {
 		return nil, err
@@ -1117,7 +1104,7 @@ func (q usersDeleteSQL) ExecContext(ctx context.Context, db sqlla.DB) (sql.Resul
 	return db.ExecContext(ctx, query, args...)
 }
 func (s User) Delete(db sqlla.DB) (sql.Result, error) {
-	query, args, err := NewUsersSQL().Delete().ID(s.ID).ToSql()
+	query, args, err := NewUserSQL().Delete().ID(s.ID).ToSql()
 	if err != nil {
 		return nil, err
 	}
@@ -1125,7 +1112,7 @@ func (s User) Delete(db sqlla.DB) (sql.Result, error) {
 }
 
 func (s User) DeleteContext(ctx context.Context, db sqlla.DB) (sql.Result, error) {
-	query, args, err := NewUsersSQL().Delete().ID(s.ID).ToSql()
+	query, args, err := NewUserSQL().Delete().ID(s.ID).ToSql()
 	if err != nil {
 		return nil, err
 	}

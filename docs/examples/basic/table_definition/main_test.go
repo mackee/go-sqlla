@@ -70,7 +70,7 @@ func TestTableDefinition(t *testing.T) {
 	// Test 1: Insert using go-sqlla's generated code
 	t.Run("Insert with sqlla", func(t *testing.T) {
 		// Create an insert query using the generated builder
-		insertQuery := tabledefinition.NewUsersSQL().Insert().
+		insertQuery := tabledefinition.NewUserSQL().Insert().
 			ValueName(user.Name).
 			ValueEmail(user.Email).
 			ValueAge(user.Age).
@@ -107,7 +107,7 @@ func TestTableDefinition(t *testing.T) {
 	// Test 2: Select using go-sqlla's generated code
 	t.Run("Select with sqlla", func(t *testing.T) {
 		// Create a select query using the generated builder
-		selectQuery := tabledefinition.NewUsersSQL().Select().
+		selectQuery := tabledefinition.NewUserSQL().Select().
 			Email(user.Email)
 
 		// Generate SQL and arguments
@@ -121,7 +121,7 @@ func TestTableDefinition(t *testing.T) {
 
 		// Execute the query
 		row := db.QueryRow(query, args...)
-		
+
 		// Use the generated Scan method to scan into a User struct
 		fetchedUser, err := selectQuery.Scan(row)
 		if err != nil {
@@ -149,16 +149,16 @@ func TestTableDefinition(t *testing.T) {
 	// Test 3: Demonstrate type safety with compile-time checks
 	t.Run("Type safety demonstration", func(t *testing.T) {
 		// The following would cause compile-time errors if uncommented:
-		// tabledefinition.NewUsersSQL().Select().EmailEQ(123) // Type error: EmailEQ expects string
-		// tabledefinition.NewUsersSQL().Select().AgeEQ("30") // Type error: AgeEQ expects int
+		// tabledefinition.NewUserSQL().Select().EmailEQ(123) // Type error: EmailEQ expects string
+		// tabledefinition.NewUserSQL().Select().AgeEQ("30") // Type error: AgeEQ expects int
 
 		// Correct usage with proper types
-		q1 := tabledefinition.NewUsersSQL().Select().Email("test@example.com")
-		q2 := tabledefinition.NewUsersSQL().Select().Age(25)
-		q3 := tabledefinition.NewUsersSQL().Select().IsActive(true)
+		q1 := tabledefinition.NewUserSQL().Select().Email("test@example.com")
+		q2 := tabledefinition.NewUserSQL().Select().Age(25)
+		q3 := tabledefinition.NewUserSQL().Select().IsActive(true)
 
 		// Demonstrate method chaining with type safety
-		complexQuery := tabledefinition.NewUsersSQL().Select().
+		complexQuery := tabledefinition.NewUserSQL().Select().
 			Age(18, sqlla.OpGreater).
 			Email("%@example.com", sqlla.OpLike).
 			OrderByCreatedAt(sqlla.Desc).
