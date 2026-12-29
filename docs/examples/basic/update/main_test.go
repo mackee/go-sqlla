@@ -6,7 +6,7 @@ import (
 	"time"
 
 	utils "github.com/mackee/go-sqlla/examples/utils"
-	update "github.com/mackee/go-sqlla/v2/docs/examples/basic/update"
+	update "github.com/mackee/go-sqlla/v3/docs/examples/basic/update"
 )
 
 func TestUpdateUser(t *testing.T) {

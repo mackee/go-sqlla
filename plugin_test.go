@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/mackee/go-sqlla/v2"
+	"github.com/mackee/go-sqlla/v3"
 )
 
 func Test_parsePluginsByComments(t *testing.T) {

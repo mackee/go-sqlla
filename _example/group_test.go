@@ -7,7 +7,7 @@ import (
 
 	"github.com/google/go-cmp/cmp"
 	example "github.com/mackee/go-sqlla/_example"
-	"github.com/mackee/go-sqlla/v2"
+	"github.com/mackee/go-sqlla/v3"
 )
 
 var groupAllColumns = strings.Join(example.GroupAllColumns, ", ")

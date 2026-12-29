@@ -8,7 +8,7 @@ var {{ $camelName }}AllColumns = []string{
 type {{ $camelName }}SelectSQL struct {
 	{{ $camelName }}SQL
 	Columns     []string
-	order       sqlla.OrderWithColumn
+	orders      sqlla.Orders
 	limit       *uint64
 	offset      *uint64
 	tableAlias  string
@@ -181,15 +181,15 @@ func (q {{ $camelName }}SelectSQL) ToSql() (string, []interface{}, error) {
 		}
 		query += strings.Join(gbcs, ", ")
 	}
-	if q.order != nil {
+	if len(q.orders) > 0 {
 		{{- if eq (dialect) "mysql" }}
-		query += " ORDER BY " + q.order.OrderExpr()
+		query += " ORDER BY " + q.orders.OrderExpr()
 		{{- end }}
 		{{- if eq (dialect) "postgresql" }}
-		_query, _ := q.order.OrderExprPg(offset)
+		_query, _ := q.orders.OrderExprPg(offset)
 		query += " ORDER BY " + _query
 		{{- end }}
-		vs = append(vs, q.order.Values()...)
+		vs = append(vs, q.orders.Values()...)
 	}
 	if q.limit != nil {
 		query += " LIMIT " + strconv.FormatUint(*q.limit, 10)

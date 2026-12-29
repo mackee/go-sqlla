@@ -11,19 +11,19 @@ import (
 	"strings"
 
 	"github.com/alecthomas/kong"
-	"github.com/mackee/go-sqlla/v2"
+	"github.com/mackee/go-sqlla/v3"
 )
 
 var Version string
 
 // modulePath is this module's import path. Scaffolded code refers to it, so it
 // has to be updated together with the major version in go.mod.
-const modulePath = "github.com/mackee/go-sqlla/v2"
+const modulePath = "github.com/mackee/go-sqlla/v3"
 
 // minGoMajor and minGoMinor are the oldest Go release sqlla supports.
 const (
 	minGoMajor = 1
-	minGoMinor = 25
+	minGoMinor = 26
 )
 
 type CLI struct {
@@ -150,7 +150,7 @@ type User struct {
 	return nil
 }
 
-// goVersionRegex matches the version in a go directive, e.g. "go 1.25" or "go 1.25.0".
+// goVersionRegex matches the version in a go directive, e.g. "go 1.26" or "go 1.26.0".
 var goVersionRegex = regexp.MustCompile(`^go\s+(\d+)\.(\d+)`)
 
 // getGoVersion reads the go directive of the go.mod in the current directory.

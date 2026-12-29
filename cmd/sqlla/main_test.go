@@ -52,7 +52,7 @@ func TestRunInit(t *testing.T) {
 		if err == nil {
 			t.Fatal("Expected error when go.mod declares go 1.24")
 		}
-		if !strings.Contains(err.Error(), "requires Go 1.25 or later") {
+		if !strings.Contains(err.Error(), "requires Go 1.26 or later") {
 			t.Errorf("Expected error about the minimum Go version, got: %v", err)
 		}
 	})
@@ -76,7 +76,7 @@ func TestRunInit(t *testing.T) {
 	})
 
 	// Create a supported go.mod for the remaining tests
-	writeGoMod(t, "go 1.25\n")
+	writeGoMod(t, "go 1.26\n")
 
 	t.Run("Successful init with default values", func(t *testing.T) {
 		cmd := InitCmd{
@@ -106,7 +106,7 @@ func TestRunInit(t *testing.T) {
 
 // Register the sqlla command in go.mod once with:
 //
-//	go get -tool github.com/mackee/go-sqlla/v2/cmd/sqlla
+//	go get -tool github.com/mackee/go-sqlla/v3/cmd/sqlla
 
 //go:generate go tool sqlla generate --dialect=mysql --dir-all
 `
@@ -229,8 +229,8 @@ func TestGetGoVersion(t *testing.T) {
 		major     int
 		minor     int
 	}{
-		{name: "major and minor", directive: "go 1.25\n", major: 1, minor: 25},
-		{name: "with patch version", directive: "go 1.26.1\n", major: 1, minor: 26},
+		{name: "major and minor", directive: "go 1.26\n", major: 1, minor: 26},
+		{name: "with patch version", directive: "go 1.27.1\n", major: 1, minor: 27},
 		{name: "future major", directive: "go 2.0\n", major: 2, minor: 0},
 	}
 

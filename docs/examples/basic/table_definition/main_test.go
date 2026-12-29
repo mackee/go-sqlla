@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/mackee/go-sqlla/v2"
-	tabledefinition "github.com/mackee/go-sqlla/v2/docs/examples/basic/table_definition"
+	"github.com/mackee/go-sqlla/v3"
+	tabledefinition "github.com/mackee/go-sqlla/v3/docs/examples/basic/table_definition"
 	_ "github.com/mattn/go-sqlite3"
 )
 

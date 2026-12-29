@@ -31,8 +31,9 @@ func (q {{ $smallTableName }}SelectSQL) PkColumn(pk int64, exprs ...sqlla.Operat
 }
 {{- end }}
 
+// OrderBy{{ .MethodName }} adds {{ .Name }} to the ORDER BY clause. Calls can be chained; earlier calls take precedence.
 func (q {{ $smallTableName }}SelectSQL) OrderBy{{ .MethodName }}(order sqlla.Order) {{ $smallTableName }}SelectSQL {
-	q.order = order.WithColumn(q.appendColumnPrefix({{ cquoteby .Name }}))
+	q.orders = q.orders.Append(order.WithColumn(q.appendColumnPrefix({{ cquoteby .Name }})))
 	return q
 }
 {{ end }}

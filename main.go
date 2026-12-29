@@ -131,7 +131,13 @@ func declToTable(pkg *packages.Package, decl ast.Decl, fullpath string, dirAll b
 	}
 	table, err := toTable(pkg.Types, annotationComment, genDecl, pkg.TypesInfo)
 	if err != nil {
-		return nil, fmt.Errorf("error toTable: %w", err)
+		// Loading errors are usually harmless because the package refers to code
+		// that is not generated yet, so they are only reported on failure.
+		errs := []error{fmt.Errorf("error toTable: %w", err)}
+		for _, pkgErr := range pkg.Errors {
+			errs = append(errs, pkgErr)
+		}
+		return nil, errors.Join(errs...)
 	}
 	return table, nil
 }
@@ -185,6 +191,9 @@ func toTable(tablePkg *types.Package, annotationComment string, gd *ast.GenDecl,
 			}
 		}
 		t := ti.TypeOf(field.Type)
+		if hasInvalidType(t) {
+			return nil, fmt.Errorf("toTable: cannot resolve type: table=%s, field=%s", table.TableName, columnName)
+		}
 		var typeName, pkgName string
 		var isNull bool
 		baseTypeName := t.String()
@@ -268,6 +277,29 @@ func toTable(tablePkg *types.Package, annotationComment string, gd *ast.GenDecl,
 	}
 
 	return table, nil
+}
+
+// hasInvalidType reports whether t, its underlying type, its element type or one of
+// its type arguments could not be resolved. Such a type would otherwise be written to the
+// generated code as "invalid type".
+func hasInvalidType(t types.Type) bool {
+	if t == nil {
+		return true
+	}
+	if b, ok := t.Underlying().(*types.Basic); ok && b.Kind() == types.Invalid {
+		return true
+	}
+	if pt, ok := types.Unalias(t).(*types.Pointer); ok {
+		return hasInvalidType(pt.Elem())
+	}
+	if nt, ok := types.Unalias(t).(*types.Named); ok {
+		for ta := range nt.TypeArgs().Types() {
+			if hasInvalidType(ta) {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 func trimAnnotation(comment string) string {

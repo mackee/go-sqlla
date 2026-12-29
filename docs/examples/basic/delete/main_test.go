@@ -8,7 +8,7 @@ import (
 	"time"
 
 	utils "github.com/mackee/go-sqlla/examples/utils"
-	del "github.com/mackee/go-sqlla/v2/docs/examples/basic/delete"
+	del "github.com/mackee/go-sqlla/v3/docs/examples/basic/delete"
 )
 
 func TestDeleteUser(t *testing.T) {

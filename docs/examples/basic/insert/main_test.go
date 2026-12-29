@@ -6,7 +6,7 @@ import (
 	"time"
 
 	utils "github.com/mackee/go-sqlla/examples/utils"
-	insert "github.com/mackee/go-sqlla/v2/docs/examples/basic/insert"
+	insert "github.com/mackee/go-sqlla/v3/docs/examples/basic/insert"
 )
 
 func TestInsertUser(t *testing.T) {
