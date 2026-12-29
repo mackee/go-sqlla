@@ -7,7 +7,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        go-version: ['1.25.x', '1.26.x']
+        go-version: ['1.26.x', '1.27.x']
     steps:
 
     - name: Check out code into the Go module directory
@@ -21,3 +21,39 @@ jobs:
 
     - name: Build
       run: make test
+
+  examples:
+    name: Test examples
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+        - dir: _example
+          tags: withmysql
+          packages: .
+        - dir: _example
+          tags: withpostgresql
+          packages: ./postgresql
+        - dir: docs/examples/basic/insert
+        - dir: docs/examples/basic/update
+        - dir: docs/examples/basic/delete
+        - dir: docs/examples/basic/table_definition
+    defaults:
+      run:
+        working-directory: ${{ matrix.dir }}
+    steps:
+
+    - uses: actions/checkout@v4
+
+    - uses: actions/setup-go@v5
+      with:
+        go-version: '1.27.x'
+
+    - name: Check that the generated code is up to date
+      run: |
+        go generate ./...
+        git diff --exit-code
+
+    - name: Test
+      run: go test -v -tags "${{ matrix.tags }}" ${{ matrix.packages || './...' }}
