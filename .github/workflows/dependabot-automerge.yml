@@ -18,4 +18,4 @@ jobs:
       contents: write
       pull-requests: write
     steps:
-      - uses: mackee/workflows/dependabot-automerge@v0.1.1
+      - uses: mackee/workflows/dependabot-automerge@c235ad5c5513237a123a5defb2ec4b8a6e8d2a8d # v0.1.1
