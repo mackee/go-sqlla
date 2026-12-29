@@ -1,0 +1,22 @@
+name: govulncheck
+
+on:
+  schedule:
+    - cron: '43 0 * * 1'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  scan:
+    if: github.repository == 'mackee/go-sqlla'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: mackee/workflows/govulncheck@v0.1.1
+        # Enable once v3.0.0 is the latest release. Archives before v3 have another layout.
+        # with:
+        #   release-asset: '*_linux_amd64.tar.gz'
+        #   binary: sqlla

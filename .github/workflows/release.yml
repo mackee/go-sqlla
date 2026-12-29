@@ -1,0 +1,77 @@
+name: release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions: {}
+
+jobs:
+  # Runs separately so that test code never shares a job with the release token.
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@v7.1.0
+        with:
+          go-version: '1.27'
+          check-latest: true
+          cache: false
+
+      - name: Test
+        run: go test ./...
+
+  release:
+    name: Release
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@v7.1.0
+        with:
+          go-version: '1.27'
+          check-latest: true
+          cache: false
+
+      - name: Install syft
+        uses: anchore/sbom-action/download-syft@v0.24.4
+        with:
+          syft-version: v1.58.0
+
+      - name: Release
+        uses: goreleaser/goreleaser-action@v7.3.0
+        with:
+          distribution: goreleaser
+          version: v2.17.0
+          args: release --clean
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Otherwise GoReleaser may pick a release candidate tag on the same commit.
+          GORELEASER_CURRENT_TAG: ${{ github.ref_name }}
+
+      # Covers the archives and their SBOMs. Verify with:
+      #   gh attestation verify <file> --repo mackee/go-sqlla
+      - name: Attest
+        uses: actions/attest@v4.2.2
+        with:
+          subject-checksums: ./dist/checksums.txt

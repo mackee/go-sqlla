@@ -30,3 +30,4 @@ _artifacts
 _gobin
 go.work
 test-workspace/
+dist/
