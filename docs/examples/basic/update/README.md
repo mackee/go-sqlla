@@ -44,7 +44,7 @@ This example demonstrates how to insert a record into a table using type-safe SQ
 
 ## Requirements
 
-- Go 1.25 or later
+- Go 1.26 or later
 - [sqlla](https://github.com/mackee/go-sqlla)
 - [go-genddl](https://github.com/mackee/go-genddl)
 - [github.com/mattn/go-sqlite3](https://github.com/mattn/go-sqlite3) (for testing)

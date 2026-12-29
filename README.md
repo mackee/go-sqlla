@@ -1,7 +1,7 @@
 # sqlla
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/mackee/go-sqlla/v2.svg)](https://pkg.go.dev/github.com/mackee/go-sqlla/v2)
-[![Go Report Card](https://goreportcard.com/badge/github.com/mackee/go-sqlla/v2)](https://goreportcard.com/report/github.com/mackee/go-sqlla/v2)
+[![Go Reference](https://pkg.go.dev/badge/github.com/mackee/go-sqlla/v3.svg)](https://pkg.go.dev/github.com/mackee/go-sqlla/v3)
+[![Go Report Card](https://goreportcard.com/badge/github.com/mackee/go-sqlla/v3)](https://goreportcard.com/report/github.com/mackee/go-sqlla/v3)
 [![License](https://img.shields.io/github/license/mackee/go-sqlla)](https://github.com/mackee/go-sqlla/blob/master/LICENSE)
 
 ## Introduction
@@ -62,10 +62,12 @@ sqlla aims to be a reliable tool in the Go ecosystem alongside other excellent l
     - [TimeHooks Plugin](#timehooks-plugin)
     - [Slice Plugin](#slice-plugin)
     - [Relations Plugin](#relations-plugin)
+    - [Table Plugin](#table-plugin)
   - [Database Support](#database-support)
     - [MySQL](#mysql)
     - [SQLite](#sqlite)
     - [PostgreSQL](#postgresql)
+  - [Migrating from v2](#migrating-from-v2)
   - [Design Principles](#design-principles)
   - [Contributing](#contributing)
   - [License](#license)
@@ -77,20 +79,20 @@ sqlla aims to be a reliable tool in the Go ecosystem alongside other excellent l
 - **Predictable SQL**: DSL designed to make the resulting SQL easily understandable
 - **Prepared Statements**: Uses prepared statements throughout for security
 - **Multi-Database**: Support for MySQL, SQLite, and PostgreSQL
-- **Plugin System**: Extensible with plugins for common patterns (count, timeHooks, slice, relations)
+- **Plugin System**: Extensible with plugins for common patterns (count, timeHooks, slice, relations, table)
 - **Go Integration**: Works with standard Go tooling and development workflows
 - **IDE Support**: Full code completion, refactoring, and static analysis
 
 ## Requirements
 
-sqlla requires **Go 1.25 or later**.
+sqlla requires **Go 1.26 or later**.
 
 ## Installation
 
 sqlla is managed as a tool dependency of your module, so that the command version always matches the library version in your go.mod:
 
 ```bash
-go get -tool github.com/mackee/go-sqlla/v2/cmd/sqlla
+go get -tool github.com/mackee/go-sqlla/v3/cmd/sqlla
 go tool sqlla
 ```
 
@@ -100,7 +102,7 @@ go tool sqlla
 
 1. Register sqlla as a tool of your module:
 ```bash
-go get -tool github.com/mackee/go-sqlla/v2/cmd/sqlla
+go get -tool github.com/mackee/go-sqlla/v3/cmd/sqlla
 ```
 
 2. Scaffold a package with `sqlla init`:
@@ -140,7 +142,7 @@ user, err := record.NewUserSQL().Insert().
     ExecContext(ctx, db)
 
 // Find user by email
-user, err := record.NewUserSQL().Select().
+user, err = record.NewUserSQL().Select().
     Email("john@example.com").
     SingleContext(ctx, db)
 
@@ -160,7 +162,7 @@ Define your table structure using Go structs with the `//sqlla:table` comment to
 ```go
 //sqlla:table users
 type User struct {
-    ID        int64     `db:"id"`
+    ID        int64     `db:"id,primarykey,autoincrement"`
     Name      string    `db:"name"`
     Email     string    `db:"email"`
     CreatedAt time.Time `db:"created_at"`
@@ -168,330 +170,288 @@ type User struct {
 }
 ```
 
+The `db` tag specifies the column name in the database. Mark the primary key with `primarykey`.
+
 > **Note:** The `//+table:` annotation is still available but will be deprecated in the future. Please use `//sqlla:table` going forward.
 
-The `db` tag is used to specify the column name in the database.
+The examples below use this table with the default (MySQL) dialect. `...` in the generated SQL stands for the column list.
 
 ### SELECT Operations
 
-The generated code provides ORM-style methods for fetching records:
+Each column has a method that adds a condition. The conditions are joined with AND, and compare with `=` unless an operator is given:
 
 ```go
 // Fetch a single user by ID
-user, err := NewUserSQL().Select().ID(1).SingleContext(
-    context.Background(), db,
-)
-if err != nil {
-    log.Fatalf("query exec error: %s", err)
-}
+user, err := NewUserSQL().Select().ID(1).SingleContext(ctx, db)
 
 // Fetch all users with a specific name
-users, err := NewUserSQL().Select().Name("John").AllContext(
-    context.Background(), db,
-)
-if err != nil {
-    log.Fatalf("query exec error: %s", err)
-}
+users, err := NewUserSQL().Select().Name("John").AllContext(ctx, db)
 
 // Fetch users with multiple conditions
-users, err = NewUserSQL().Select().Name("John").Email("%example.com", sqlla.OpLike).AllContext(
-    context.Background(), db,
-)
-if err != nil {
-    log.Fatalf("query exec error: %s", err)
-}
+users, err = NewUserSQL().Select().
+    Name("John").
+    Email("%example.com", sqlla.OpLike).
+    AllContext(ctx, db)
+```
+
+`ToSql` returns the query and its arguments without running it:
+
+```go
+query, args, err := NewUserSQL().Select().Name("John").ToSql()
+// Generates: SELECT ... FROM `users` WHERE `name` = ?;
 ```
 
 ### INSERT Operations
 
-Insert operations are similarly straightforward:
+```go
+q := NewUserSQL().Insert().
+    ValueName("John Doe").
+    ValueEmail("john@example.com").
+    ValueCreatedAt(now).
+    ValueUpdatedAt(now)
+// Generates: INSERT INTO `users` (`created_at`,`email`,`name`,`updated_at`) VALUES (?,?,?,?);
+
+// Execute the query and fetch the inserted row
+user, err := q.ExecContext(ctx, db)
+
+// Execute the query only
+result, err := q.ExecContextWithoutSelect(ctx, db)
+```
+
+Insert several rows at once with `BulkInsert`:
 
 ```go
-// Insert a new user
-user := User{
-    Name:      "John Doe",
-    Email:     "john@example.com",
-    CreatedAt: time.Now(),
-    UpdatedAt: time.Now(),
-}
-q := NewUserSQL().Insert().Values(user)
-query, args, err := q.ToSql()
-// Generates: INSERT INTO users (name, email, created_at, updated_at) VALUES (?, ?, ?, ?)
-
-// Execute the query
-result, err := db.Exec(query, args...)
+bi := NewUserSQL().BulkInsert()
+bi.Append(
+    NewUserSQL().Insert().ValueName("John"),
+    NewUserSQL().Insert().ValueName("Jane"),
+)
+// Generates: INSERT INTO `users` (`name`) VALUES (?),(?);
+_, err := bi.ExecContext(ctx, db)
 ```
 
 ### UPDATE Operations
 
-Update operations allow you to modify existing records:
-
 ```go
-// Update a user's email
-q := NewUserSQL().Update().SetEmail("new@example.com").WhereID(1)
-query, args, err := q.ToSql()
-// Generates: UPDATE users SET email = ? WHERE id = ?
-
-// Update multiple fields
 q := NewUserSQL().Update().
     SetName("Jane Doe").
     SetEmail("jane@example.com").
-    SetUpdatedAt(time.Now()).
     WhereID(1)
-query, args, err := q.ToSql()
-// Generates: UPDATE users SET name = ?, email = ?, updated_at = ? WHERE id = ?
+// Generates: UPDATE `users` SET `email` = ?, `name` = ? WHERE `id` = ?;
+_, err := q.ExecContext(ctx, db)
 ```
 
 ### DELETE Operations
 
-Delete operations remove records from the database:
-
 ```go
-// Delete a user by ID
-q := NewUserSQL().Delete().WhereID(1)
-query, args, err := q.ToSql()
-// Generates: DELETE FROM users WHERE id = ?
-
-// Delete with complex conditions
-q := NewUserSQL().Delete().WhereEmailLike("%example.com").AndNameEQ("John")
-query, args, err := q.ToSql()
-// Generates: DELETE FROM users WHERE email LIKE ? AND name = ?
+q := NewUserSQL().Delete().
+    Email("%example.com", sqlla.OpLike).
+    Name("John")
+// Generates: DELETE FROM `users` WHERE `email` LIKE ? AND `name` = ?;
+_, err := q.ExecContext(ctx, db)
 ```
 
 ## Advanced Usage
 
 ### Complex Conditions
 
-go-sqlla supports complex conditions with AND/OR operators:
-
 ```go
-// AND conditions
-q := NewUserSQL().Select().
-    NameEQ("John").
-    AndEmailLike("%example.com")
+// Operators
+q := NewUserSQL().Select().ID(10, sqlla.OpGreaterEqual)
+// Generates: SELECT ... FROM `users` WHERE `id` >= ?;
 
-// OR conditions
-q := NewUserSQL().Select().
-    NameEQ("John").
-    OrNameEQ("Jane")
+// IN
+q := NewUserSQL().Select().IDIn(1, 2, 3)
+// Generates: SELECT ... FROM `users` WHERE `id` IN(?,?,?);
 
-// Combining AND and OR
+// AND and OR
 q := NewUserSQL().Select().
-    NameEQ("John").
-    AndEmailLike("%example.com").
-    OrNameEQ("Jane")
+    Email("%example.com", sqlla.OpLike).
+    Or(
+        NewUserSQL().Select().Name("John"),
+        NewUserSQL().Select().Name("Jane"),
+    )
+// Generates: SELECT ... FROM `users` WHERE `email` LIKE ? AND (( `name` = ? ) OR ( `name` = ? ));
 ```
 
 ### ORDER BY, LIMIT, OFFSET
 
-You can add ORDER BY, LIMIT, and OFFSET clauses to your queries:
+Each `OrderBy` call adds a column. Earlier calls take precedence:
 
 ```go
 // ORDER BY
-q := NewUserSQL().Select().OrderByID(sqlla.DESC)
-// Generates: SELECT ... FROM users ORDER BY id DESC
+q := NewUserSQL().Select().OrderByID(sqlla.Desc)
+// Generates: SELECT ... FROM `users` ORDER BY `id` DESC;
 
-// LIMIT and OFFSET
-q := NewUserSQL().Select().Limit(10).Offset(20)
-// Generates: SELECT ... FROM users LIMIT 10 OFFSET 20
+// ORDER BY multiple columns
+q := NewUserSQL().Select().
+    OrderByName(sqlla.Asc).
+    OrderByCreatedAt(sqlla.Desc)
+// Generates: SELECT ... FROM `users` ORDER BY `name` ASC, `created_at` DESC;
 
 // Combining clauses
 q := NewUserSQL().Select().
-    NameLike("%John%").
-    OrderByCreatedAt(sqlla.DESC).
-    Limit(10)
-// Generates: SELECT ... FROM users WHERE name LIKE ? ORDER BY created_at DESC LIMIT 10
+    Name("%John%", sqlla.OpLike).
+    OrderByCreatedAt(sqlla.Desc).
+    Limit(10).
+    Offset(20)
+// Generates: SELECT ... FROM `users` WHERE `name` LIKE ? ORDER BY `created_at` DESC LIMIT 10 OFFSET 20;
 ```
 
 ### JOIN Operations
 
-go-sqlla supports JOIN operations:
+`JoinClause` and `AdditionalWhereClause` take SQL fragments as they are, so never build them from user input. Pass values as arguments instead:
 
 ```go
-// Define the tables
-//+table: users
-type User struct {
-    ID   int64  `db:"id"`
-    Name string `db:"name"`
-}
-
-//+table: posts
-type Post struct {
-    ID     int64  `db:"id"`
-    UserID int64  `db:"user_id"`
-    Title  string `db:"title"`
-}
-
-// Join users and posts
-userSQL := NewUserSQL()
-postSQL := NewPostSQL()
-
-q := userSQL.Select().
-    Join(postSQL.TableName(), "users.id = posts.user_id").
-    NameEQ("John")
-// Generates: SELECT users.id, users.name FROM users JOIN posts ON users.id = posts.user_id WHERE users.name = ?
+q := NewUserSQL().Select().
+    TableAlias("u").
+    JoinClause("INNER JOIN posts AS p ON u.id = p.user_id").
+    Name("John").
+    AdditionalWhereClause("AND p.title = ?", "Hello")
+// Generates: SELECT ... FROM `users` AS `u` INNER JOIN posts AS p ON u.id = p.user_id WHERE `u`.`name` = ? AND p.title = ?;
 ```
+
+With the PostgreSQL dialect, `AdditionalWhereClause` takes a function instead, which receives the number of placeholders used so far and returns the clause, the new number and the arguments.
 
 ### GROUP BY Operations
 
-GROUP BY operations are also supported:
-
 ```go
-// GROUP BY with COUNT
-q := NewUserSQL().Select("COUNT(*) as count").
+q := NewUserSQL().Select().
+    SetColumns("name", "COUNT(id)").
     GroupBy("name")
-// Generates: SELECT COUNT(*) as count FROM users GROUP BY name
+// Generates: SELECT `name`, COUNT(id) FROM `users` GROUP BY `name`;
 ```
+
+Run such a query with `ToSql`, because the ORM-style methods always select the columns of the table.
 
 ## Plugin System
 
-go-sqlla provides a plugin system to extend its functionality. Plugins are enabled using the `//sqlla:plugin` comment.
+Plugins add methods to the generated code. Enable them with `//sqlla:plugin` comments next to `//sqlla:table`; the output goes to `<table>.plugin.gen.go`:
+
+```go
+//sqlla:table users
+//sqlla:plugin count
+//sqlla:plugin timeHooks create=CreatedAt,UpdatedAt update=UpdatedAt
+//sqlla:plugin slice columns=ID,Name keyBy=ID groupBy=Name
+type User struct {
+    // ...
+}
+
+//sqlla:table posts
+//sqlla:plugin relations key=UserID:User.ID method=Author
+//sqlla:plugin slice
+//sqlla:plugin table get=ID list=UserID
+type Post struct {
+    ID     int64  `db:"id,primarykey,autoincrement"`
+    UserID int64  `db:"user_id"`
+    Title  string `db:"title"`
+}
+```
+
+You can also write your own plugins as [text/template](https://pkg.go.dev/text/template) files and pass them with `--plugins`. See [`_example/plugins`](_example/plugins) for an example.
 
 ### Count Plugin
 
-The Count plugin adds methods to count records:
+Adds `CountContext` to SELECT queries:
 
 ```go
-//sqlla:plugin count
-//+table: users
-type User struct {
-    ID   int64  `db:"id"`
-    Name string `db:"name"`
-}
-
-// Usage
-q := NewUserSQL().Count().NameLike("%John%")
-query, args, err := q.ToSql()
-// Generates: SELECT COUNT(*) FROM users WHERE name LIKE ?
+n, err := NewUserSQL().Select().Name("%John%", sqlla.OpLike).CountContext(ctx, db, "id")
+// Generates: SELECT COUNT(id) FROM `users` WHERE `name` LIKE ?;
 ```
 
 ### TimeHooks Plugin
 
-The TimeHooks plugin automatically sets created_at and updated_at fields:
-
-```go
-//sqlla:plugin timeHooks
-//+table: users
-type User struct {
-    ID        int64     `db:"id"`
-    Name      string    `db:"name"`
-    CreatedAt time.Time `db:"created_at"`
-    UpdatedAt time.Time `db:"updated_at"`
-}
-
-// The CreatedAt and UpdatedAt fields will be automatically set on insert
-// The UpdatedAt field will be automatically updated on update
-```
+Sets the current time automatically. `create` lists the fields to set on INSERT, `update` the fields to set on UPDATE, and `sameOnUpdate` the fields to overwrite with the inserted value on `ON DUPLICATE KEY UPDATE` (MySQL).
 
 ### Slice Plugin
 
-The Slice plugin adds methods to work with slices:
+Adds a slice type with helpers. `columns` adds a method that collects a field, `keyBy` and `groupBy` add methods that build maps:
 
 ```go
-//sqlla:plugin slice
-//+table: users
-type User struct {
-    ID   int64  `db:"id"`
-    Name string `db:"name"`
-}
-
-// Usage
-ids := []int64{1, 2, 3}
-q := NewUserSQL().Select().IDIn(ids)
-// Generates: SELECT id, name FROM users WHERE id IN (?, ?, ?)
+var users Users
+users.IDS()             // []int64
+users.AssociateByIDS()  // map[int64]*User
+users.GroupByNames()    // map[string]Users
 ```
 
 ### Relations Plugin
 
-The Relations plugin adds methods to work with related tables:
+Adds a method that fetches the related row. `key` has the form `Field:OtherStruct.Field`, and `method` is the method name:
 
 ```go
-//sqlla:plugin relations
-//+table: users
-type User struct {
-    ID   int64  `db:"id"`
-    Name string `db:"name"`
-}
+author, err := post.Author(ctx, db) // *User
+```
 
-//sqlla:plugin relations
-//+table: posts
-type Post struct {
-    ID     int64  `db:"id"`
-    UserID int64  `db:"user_id" rel:"users.id"`
-    Title  string `db:"title"`
-}
+### Table Plugin
 
-// Usage
-userSQL := NewUserSQL()
-postSQL := NewPostSQL()
+Adds a table type with shortcuts. `get` adds methods that fetch one row, `list` methods that fetch several rows, and `create` methods that insert rows. Join fields with `&` to use several of them as the condition. This plugin needs the slice plugin on the same table.
 
-// Get posts for a user
-q := postSQL.Select().UserIDEQ(1)
-// Generates: SELECT id, user_id, title FROM posts WHERE user_id = ?
-
-// Get user for a post
-post := Post{ID: 1, UserID: 2, Title: "Hello"}
-q := userSQL.Select().IDEQByPost(post)
-// Generates: SELECT id, name FROM users WHERE id = ?
+```go
+post, err := NewPostTable().GetByID(ctx, db, 1)         // *Post
+posts, err := NewPostTable().ListByUserID(ctx, db, 1)   // Posts
 ```
 
 ## Database Support
-
-go-sqlla supports multiple databases with different dialects.
 
 ### MySQL
 
 MySQL is the default dialect. No special configuration is needed:
 
 ```go
-//go:generate sqlla
+//go:generate go tool sqlla
 ```
 
 MySQL-specific features:
 
 ```go
-// ON DUPLICATE KEY UPDATE
-user := User{Name: "John", Email: "john@example.com"}
-q := NewUserSQL().Insert().Values(user).OnDuplicateKeyUpdate().SetName("John Updated")
-// Generates: INSERT INTO users (...) VALUES (...) ON DUPLICATE KEY UPDATE name = ?
+q := NewUserSQL().Insert().
+    ValueID(1).
+    ValueName("John").
+    OnDuplicateKeyUpdate().
+    SameOnUpdateName()
+// Generates: INSERT INTO `users` (`id`,`name`) VALUES (?,?) ON DUPLICATE KEY UPDATE `name` = VALUES(`name`);
 ```
 
 ### SQLite
 
-SQLite uses the same dialect as MySQL:
-
-```go
-//go:generate sqlla
-```
+SQLite uses the same generated code as MySQL, so the MySQL-specific features above are not available at run time.
 
 ### PostgreSQL
-
-> **Note:** PostgreSQL support is currently available only in the RC (Release Candidate) version.
-> To use PostgreSQL features, you must explicitly specify the RC version:
->
-> ```bash
-> go get github.com/mackee/go-sqlla/v2@v2.99.0-rc2
-> go get -tool github.com/mackee/go-sqlla/v2/cmd/sqlla@v2.99.0-rc2
-> ```
 
 For PostgreSQL, specify the dialect:
 
 ```go
-//go:generate sqlla --dialect=postgresql
+//go:generate go tool sqlla --dialect=postgresql
 ```
 
 PostgreSQL-specific features:
 
 ```go
 // ON CONFLICT DO UPDATE
-user := User{Name: "John", Email: "john@example.com"}
-q := NewUserSQL().Insert().Values(user).OnConflictDoUpdate("id").SetName("John Updated")
-// Generates: INSERT INTO users (...) VALUES (...) ON CONFLICT (id) DO UPDATE SET name = ?
+q := NewUserSQL().Insert().
+    ValueID(1).
+    ValueName("John").
+    OnConflictDoUpdate("id").
+    SameOnUpdateName()
+// Generates: INSERT INTO "users" ("id","name") VALUES ($1,$2) ON CONFLICT (id) DO UPDATE SET "name" = "excluded"."name";
 
-// Returning clause
-q := NewUserSQL().Insert().Values(user).Returning("id")
-// Generates: INSERT INTO users (...) VALUES (...) RETURNING id
+// INSERT and UPDATE return the full rows by using RETURNING
+user, err := NewUserSQL().Insert().ValueName("John").ExecContext(ctx, db)
+users, err := NewUserSQL().Update().SetName("Jane").WhereID(1).ExecContext(ctx, db)
 ```
+
+The pgvector operators are available as `sqlla.OpPgvectorL2`, `sqlla.OpPgvectorCosine` and others. Use `sqlla.NewOrderWithOperator` to order by distance:
+
+```go
+q := NewItemSQL().Select().
+    OrderByEmbedding(sqlla.NewOrderWithOperator(sqlla.OpPgvectorCosine, vector, sqlla.Asc)).
+    Limit(10)
+// Generates: SELECT ... FROM "items" ORDER BY "embedding" <=> $1 ASC LIMIT 10;
+```
+
+## Migrating from v2
+
+See [docs/migration-v3.md](docs/migration-v3.md).
 
 ## Design Principles
 
