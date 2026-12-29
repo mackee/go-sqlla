@@ -104,14 +104,18 @@ func runInit(cmd InitCmd) error {
 	// The directive lives in a file without build constraints, otherwise
 	// go generate skips it. --dir-all makes sqlla pick up every table in the
 	// package instead of only the file that holds the directive.
+	//
+	// Keep the directive out of the raw string: go generate would run a line
+	// that starts with it, even inside a string literal.
+	directive := "//go:generate go tool sqlla generate --dialect=" + cmd.Dialect + " --dir-all"
 	generateGoContent := fmt.Sprintf(`package %s
 
 // Register the sqlla command in go.mod once with:
 //
 //	go get -tool %s/cmd/sqlla
 
-//go:generate go tool sqlla generate --dialect=%s --dir-all
-`, cmd.Package, modulePath, cmd.Dialect)
+%s
+`, cmd.Package, modulePath, directive)
 
 	generateGoPath := filepath.Join(cmd.Directory, "generate.go")
 	if err := os.WriteFile(generateGoPath, []byte(generateGoContent), 0644); err != nil {

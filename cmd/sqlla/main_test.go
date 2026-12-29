@@ -108,8 +108,7 @@ func TestRunInit(t *testing.T) {
 //
 //	go get -tool github.com/mackee/go-sqlla/v3/cmd/sqlla
 
-//go:generate go tool sqlla generate --dialect=mysql --dir-all
-`
+` + "//go:generate go tool sqlla generate --dialect=mysql --dir-all\n"
 		if string(generateGoContent) != expectedGenerate {
 			t.Errorf("generate.go content mismatch.\nExpected:\n%s\nGot:\n%s", expectedGenerate, string(generateGoContent))
 		}

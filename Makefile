@@ -31,6 +31,7 @@ get-deps:
 
 generate: get-deps
 	go generate ./...
+	cd _example && go generate ./...
 
 build: clean test
 	mkdir -p _artifacts
