@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"runtime/debug"
 	"strconv"
 	"strings"
 
@@ -14,7 +15,20 @@ import (
 	"github.com/mackee/go-sqlla/v3"
 )
 
+// Version is set by the linker in release binaries.
 var Version string
+
+// version returns the linker-provided version, or the module version recorded by
+// the go command for binaries built with go tool, go install or go run.
+func version(info *debug.BuildInfo) string {
+	if Version != "" {
+		return Version
+	}
+	if info == nil || info.Main.Version == "" {
+		return "unknown"
+	}
+	return info.Main.Version
+}
 
 // modulePath is this module's import path. Scaffolded code refers to it, so it
 // has to be updated together with the major version in go.mod.
@@ -38,7 +52,8 @@ type versionFlag bool
 
 func (versionFlag) BeforeReset(app *kong.Kong) error {
 	fmt.Fprintln(app.Stdout, "sqlla - Type safe, reflect free, generative SQL Builder + ORM-like methods")
-	fmt.Fprintf(app.Stdout, "version %s\n", Version)
+	info, _ := debug.ReadBuildInfo()
+	fmt.Fprintf(app.Stdout, "version %s\n", version(info))
 	app.Exit(0)
 	return nil
 }

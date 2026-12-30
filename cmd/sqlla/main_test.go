@@ -5,6 +5,7 @@ import (
 	"go/format"
 	"os"
 	"path/filepath"
+	"runtime/debug"
 	"strings"
 	"testing"
 )
@@ -268,5 +269,30 @@ func writeGoMod(t *testing.T, directive string) {
 	content := "module testproject\n\n" + directive
 	if err := os.WriteFile("go.mod", []byte(content), 0644); err != nil {
 		t.Fatalf("Failed to create go.mod: %v", err)
+	}
+}
+
+func TestVersion(t *testing.T) {
+	recorded := &debug.BuildInfo{Main: debug.Module{Path: modulePath, Version: "v3.0.0"}}
+	tests := []struct {
+		name   string
+		linker string
+		info   *debug.BuildInfo
+		want   string
+	}{
+		{name: "linker version takes precedence", linker: "v3.1.0", info: recorded, want: "v3.1.0"},
+		{name: "module version", info: recorded, want: "v3.0.0"},
+		{name: "no module version", info: &debug.BuildInfo{}, want: "unknown"},
+		{name: "no build info", want: "unknown"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			original := Version
+			t.Cleanup(func() { Version = original })
+			Version = tt.linker
+			if got := version(tt.info); got != tt.want {
+				t.Errorf("version() = %q, want %q", got, tt.want)
+			}
+		})
 	}
 }
