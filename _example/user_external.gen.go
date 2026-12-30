@@ -64,7 +64,7 @@ func (q userExternalSelectSQL) Or(qs ...userExternalSelectSQL) userExternalSelec
 	for _, q := range qs {
 		ws = append(ws, q.where)
 	}
-	q.where = append(q.where, sqlla.ExprOr(ws))
+	q.where = q.where.Append(sqlla.ExprOr(ws))
 	return q
 }
 
@@ -101,7 +101,7 @@ func (q userExternalSelectSQL) SetColumns(columns ...string) userExternalSelectS
 }
 
 func (q userExternalSelectSQL) JoinClause(clause string) userExternalSelectSQL {
-	q.joinClauses = append(q.joinClauses, clause)
+	q.joinClauses = append(q.joinClauses[:len(q.joinClauses):len(q.joinClauses)], clause)
 	return q
 }
 
@@ -132,13 +132,13 @@ func (q userExternalSelectSQL) GroupBy(columns ...string) userExternalSelectSQL 
 
 func (q userExternalSelectSQL) ID(v uint64, exprs ...sqlla.Operator) userExternalSelectSQL {
 	where := sqlla.ExprValue[uint64]{Value: v, Op: sqlla.Operators(exprs), Column: q.appendColumnPrefix("`id`")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userExternalSelectSQL) IDIn(vs ...uint64) userExternalSelectSQL {
 	where := sqlla.ExprMultiValue[uint64]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("`id`")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -155,13 +155,13 @@ func (q userExternalSelectSQL) OrderByID(order sqlla.Order) userExternalSelectSQ
 
 func (q userExternalSelectSQL) UserID(v uint64, exprs ...sqlla.Operator) userExternalSelectSQL {
 	where := sqlla.ExprValue[uint64]{Value: v, Op: sqlla.Operators(exprs), Column: q.appendColumnPrefix("`user_id`")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userExternalSelectSQL) UserIDIn(vs ...uint64) userExternalSelectSQL {
 	where := sqlla.ExprMultiValue[uint64]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("`user_id`")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -173,13 +173,13 @@ func (q userExternalSelectSQL) OrderByUserID(order sqlla.Order) userExternalSele
 
 func (q userExternalSelectSQL) IconImage(v []byte, exprs ...sqlla.Operator) userExternalSelectSQL {
 	where := sqlla.ExprValue[[]byte]{Value: v, Op: sqlla.Operators(exprs), Column: q.appendColumnPrefix("`icon_image`")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userExternalSelectSQL) IconImageIn(vs ...[]byte) userExternalSelectSQL {
 	where := sqlla.ExprMultiValue[[]byte]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("`icon_image`")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -191,13 +191,13 @@ func (q userExternalSelectSQL) OrderByIconImage(order sqlla.Order) userExternalS
 
 func (q userExternalSelectSQL) CreatedAt(v time.Time, exprs ...sqlla.Operator) userExternalSelectSQL {
 	where := sqlla.ExprValue[time.Time]{Value: v, Op: sqlla.Operators(exprs), Column: q.appendColumnPrefix("`created_at`")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userExternalSelectSQL) CreatedAtIn(vs ...time.Time) userExternalSelectSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("`created_at`")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -209,13 +209,13 @@ func (q userExternalSelectSQL) OrderByCreatedAt(order sqlla.Order) userExternalS
 
 func (q userExternalSelectSQL) UpdatedAt(v time.Time, exprs ...sqlla.Operator) userExternalSelectSQL {
 	where := sqlla.ExprValue[time.Time]{Value: v, Op: sqlla.Operators(exprs), Column: q.appendColumnPrefix("`updated_at`")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userExternalSelectSQL) UpdatedAtIn(vs ...time.Time) userExternalSelectSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("`updated_at`")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -427,13 +427,13 @@ func (q userExternalUpdateSQL) SetID(v uint64) userExternalUpdateSQL {
 
 func (q userExternalUpdateSQL) WhereID(v uint64, exprs ...sqlla.Operator) userExternalUpdateSQL {
 	where := sqlla.ExprValue[uint64]{Value: v, Op: sqlla.Operators(exprs), Column: "`id`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userExternalUpdateSQL) WhereIDIn(vs ...uint64) userExternalUpdateSQL {
 	where := sqlla.ExprMultiValue[uint64]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`id`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -444,13 +444,13 @@ func (q userExternalUpdateSQL) SetUserID(v uint64) userExternalUpdateSQL {
 
 func (q userExternalUpdateSQL) WhereUserID(v uint64, exprs ...sqlla.Operator) userExternalUpdateSQL {
 	where := sqlla.ExprValue[uint64]{Value: v, Op: sqlla.Operators(exprs), Column: "`user_id`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userExternalUpdateSQL) WhereUserIDIn(vs ...uint64) userExternalUpdateSQL {
 	where := sqlla.ExprMultiValue[uint64]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`user_id`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -461,13 +461,13 @@ func (q userExternalUpdateSQL) SetIconImage(v []byte) userExternalUpdateSQL {
 
 func (q userExternalUpdateSQL) WhereIconImage(v []byte, exprs ...sqlla.Operator) userExternalUpdateSQL {
 	where := sqlla.ExprValue[[]byte]{Value: v, Op: sqlla.Operators(exprs), Column: "`icon_image`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userExternalUpdateSQL) WhereIconImageIn(vs ...[]byte) userExternalUpdateSQL {
 	where := sqlla.ExprMultiValue[[]byte]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`icon_image`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -478,13 +478,13 @@ func (q userExternalUpdateSQL) SetCreatedAt(v time.Time) userExternalUpdateSQL {
 
 func (q userExternalUpdateSQL) WhereCreatedAt(v time.Time, exprs ...sqlla.Operator) userExternalUpdateSQL {
 	where := sqlla.ExprValue[time.Time]{Value: v, Op: sqlla.Operators(exprs), Column: "`created_at`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userExternalUpdateSQL) WhereCreatedAtIn(vs ...time.Time) userExternalUpdateSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`created_at`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -495,13 +495,13 @@ func (q userExternalUpdateSQL) SetUpdatedAt(v time.Time) userExternalUpdateSQL {
 
 func (q userExternalUpdateSQL) WhereUpdatedAt(v time.Time, exprs ...sqlla.Operator) userExternalUpdateSQL {
 	where := sqlla.ExprValue[time.Time]{Value: v, Op: sqlla.Operators(exprs), Column: "`updated_at`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userExternalUpdateSQL) WhereUpdatedAtIn(vs ...time.Time) userExternalUpdateSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`updated_at`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -887,61 +887,61 @@ func (q userExternalSQL) Delete() userExternalDeleteSQL {
 
 func (q userExternalDeleteSQL) ID(v uint64, exprs ...sqlla.Operator) userExternalDeleteSQL {
 	where := sqlla.ExprValue[uint64]{Value: v, Op: sqlla.Operators(exprs), Column: "`id`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userExternalDeleteSQL) IDIn(vs ...uint64) userExternalDeleteSQL {
 	where := sqlla.ExprMultiValue[uint64]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`id`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userExternalDeleteSQL) UserID(v uint64, exprs ...sqlla.Operator) userExternalDeleteSQL {
 	where := sqlla.ExprValue[uint64]{Value: v, Op: sqlla.Operators(exprs), Column: "`user_id`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userExternalDeleteSQL) UserIDIn(vs ...uint64) userExternalDeleteSQL {
 	where := sqlla.ExprMultiValue[uint64]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`user_id`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userExternalDeleteSQL) IconImage(v []byte, exprs ...sqlla.Operator) userExternalDeleteSQL {
 	where := sqlla.ExprValue[[]byte]{Value: v, Op: sqlla.Operators(exprs), Column: "`icon_image`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userExternalDeleteSQL) IconImageIn(vs ...[]byte) userExternalDeleteSQL {
 	where := sqlla.ExprMultiValue[[]byte]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`icon_image`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userExternalDeleteSQL) CreatedAt(v time.Time, exprs ...sqlla.Operator) userExternalDeleteSQL {
 	where := sqlla.ExprValue[time.Time]{Value: v, Op: sqlla.Operators(exprs), Column: "`created_at`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userExternalDeleteSQL) CreatedAtIn(vs ...time.Time) userExternalDeleteSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`created_at`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userExternalDeleteSQL) UpdatedAt(v time.Time, exprs ...sqlla.Operator) userExternalDeleteSQL {
 	where := sqlla.ExprValue[time.Time]{Value: v, Op: sqlla.Operators(exprs), Column: "`updated_at`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userExternalDeleteSQL) UpdatedAtIn(vs ...time.Time) userExternalDeleteSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`updated_at`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 

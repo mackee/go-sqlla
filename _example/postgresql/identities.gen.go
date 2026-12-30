@@ -60,7 +60,7 @@ func (q identitySelectSQL) Or(qs ...identitySelectSQL) identitySelectSQL {
 	for _, q := range qs {
 		ws = append(ws, q.where)
 	}
-	q.where = append(q.where, sqlla.ExprOr(ws))
+	q.where = q.where.Append(sqlla.ExprOr(ws))
 	return q
 }
 
@@ -97,7 +97,7 @@ func (q identitySelectSQL) SetColumns(columns ...string) identitySelectSQL {
 }
 
 func (q identitySelectSQL) JoinClause(clause string) identitySelectSQL {
-	q.joinClauses = append(q.joinClauses, clause)
+	q.joinClauses = append(q.joinClauses[:len(q.joinClauses):len(q.joinClauses)], clause)
 	return q
 }
 
@@ -127,7 +127,7 @@ func (q identitySelectSQL) GroupBy(columns ...string) identitySelectSQL {
 
 func (q identitySelectSQL) ID(v IdentityID, exprs ...sqlla.Operator) identitySelectSQL {
 	where := sqlla.ExprValue[int64]{Value: int64(v), Op: sqlla.Operators(exprs), Column: q.appendColumnPrefix("\"id\"")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -137,7 +137,7 @@ func (q identitySelectSQL) IDIn(vs ...IdentityID) identitySelectSQL {
 		_vs = append(_vs, int64(v))
 	}
 	where := sqlla.ExprMultiValue[int64]{Values: _vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("\"id\"")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -149,7 +149,7 @@ func (q identitySelectSQL) OrderByID(order sqlla.Order) identitySelectSQL {
 
 func (q identitySelectSQL) AccountID(v AccountID, exprs ...sqlla.Operator) identitySelectSQL {
 	where := sqlla.ExprValue[int64]{Value: int64(v), Op: sqlla.Operators(exprs), Column: q.appendColumnPrefix("\"account_id\"")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -159,7 +159,7 @@ func (q identitySelectSQL) AccountIDIn(vs ...AccountID) identitySelectSQL {
 		_vs = append(_vs, int64(v))
 	}
 	where := sqlla.ExprMultiValue[int64]{Values: _vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("\"account_id\"")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -171,13 +171,13 @@ func (q identitySelectSQL) OrderByAccountID(order sqlla.Order) identitySelectSQL
 
 func (q identitySelectSQL) Email(v string, exprs ...sqlla.Operator) identitySelectSQL {
 	where := sqlla.ExprValue[string]{Value: v, Op: sqlla.Operators(exprs), Column: q.appendColumnPrefix("\"email\"")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q identitySelectSQL) EmailIn(vs ...string) identitySelectSQL {
 	where := sqlla.ExprMultiValue[string]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("\"email\"")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -189,13 +189,13 @@ func (q identitySelectSQL) OrderByEmail(order sqlla.Order) identitySelectSQL {
 
 func (q identitySelectSQL) CreatedAt(v time.Time, exprs ...sqlla.Operator) identitySelectSQL {
 	where := sqlla.ExprValue[time.Time]{Value: v, Op: sqlla.Operators(exprs), Column: q.appendColumnPrefix("\"created_at\"")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q identitySelectSQL) CreatedAtIn(vs ...time.Time) identitySelectSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("\"created_at\"")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -207,13 +207,13 @@ func (q identitySelectSQL) OrderByCreatedAt(order sqlla.Order) identitySelectSQL
 
 func (q identitySelectSQL) UpdatedAt(v time.Time, exprs ...sqlla.Operator) identitySelectSQL {
 	where := sqlla.ExprValue[time.Time]{Value: v, Op: sqlla.Operators(exprs), Column: q.appendColumnPrefix("\"updated_at\"")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q identitySelectSQL) UpdatedAtIn(vs ...time.Time) identitySelectSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("\"updated_at\"")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -428,7 +428,7 @@ func (q identityUpdateSQL) SetID(v IdentityID) identityUpdateSQL {
 
 func (q identityUpdateSQL) WhereID(v IdentityID, exprs ...sqlla.Operator) identityUpdateSQL {
 	where := sqlla.ExprValue[int64]{Value: int64(v), Op: sqlla.Operators(exprs), Column: "\"id\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -438,7 +438,7 @@ func (q identityUpdateSQL) WhereIDIn(vs ...IdentityID) identityUpdateSQL {
 		_vs = append(_vs, int64(v))
 	}
 	where := sqlla.ExprMultiValue[int64]{Values: _vs, Op: sqlla.MakeInOperator(len(vs)), Column: "\"id\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -449,7 +449,7 @@ func (q identityUpdateSQL) SetAccountID(v AccountID) identityUpdateSQL {
 
 func (q identityUpdateSQL) WhereAccountID(v AccountID, exprs ...sqlla.Operator) identityUpdateSQL {
 	where := sqlla.ExprValue[int64]{Value: int64(v), Op: sqlla.Operators(exprs), Column: "\"account_id\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -459,7 +459,7 @@ func (q identityUpdateSQL) WhereAccountIDIn(vs ...AccountID) identityUpdateSQL {
 		_vs = append(_vs, int64(v))
 	}
 	where := sqlla.ExprMultiValue[int64]{Values: _vs, Op: sqlla.MakeInOperator(len(vs)), Column: "\"account_id\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -470,13 +470,13 @@ func (q identityUpdateSQL) SetEmail(v string) identityUpdateSQL {
 
 func (q identityUpdateSQL) WhereEmail(v string, exprs ...sqlla.Operator) identityUpdateSQL {
 	where := sqlla.ExprValue[string]{Value: v, Op: sqlla.Operators(exprs), Column: "\"email\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q identityUpdateSQL) WhereEmailIn(vs ...string) identityUpdateSQL {
 	where := sqlla.ExprMultiValue[string]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "\"email\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -487,13 +487,13 @@ func (q identityUpdateSQL) SetCreatedAt(v time.Time) identityUpdateSQL {
 
 func (q identityUpdateSQL) WhereCreatedAt(v time.Time, exprs ...sqlla.Operator) identityUpdateSQL {
 	where := sqlla.ExprValue[time.Time]{Value: v, Op: sqlla.Operators(exprs), Column: "\"created_at\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q identityUpdateSQL) WhereCreatedAtIn(vs ...time.Time) identityUpdateSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "\"created_at\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -504,13 +504,13 @@ func (q identityUpdateSQL) SetUpdatedAt(v time.Time) identityUpdateSQL {
 
 func (q identityUpdateSQL) WhereUpdatedAt(v time.Time, exprs ...sqlla.Operator) identityUpdateSQL {
 	where := sqlla.ExprValue[time.Time]{Value: v, Op: sqlla.Operators(exprs), Column: "\"updated_at\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q identityUpdateSQL) WhereUpdatedAtIn(vs ...time.Time) identityUpdateSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "\"updated_at\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -1249,7 +1249,7 @@ func (q identitySQL) Delete() identityDeleteSQL {
 
 func (q identityDeleteSQL) ID(v IdentityID, exprs ...sqlla.Operator) identityDeleteSQL {
 	where := sqlla.ExprValue[int64]{Value: int64(v), Op: sqlla.Operators(exprs), Column: "\"id\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -1259,13 +1259,13 @@ func (q identityDeleteSQL) IDIn(vs ...IdentityID) identityDeleteSQL {
 		_vs = append(_vs, int64(v))
 	}
 	where := sqlla.ExprMultiValue[int64]{Values: _vs, Op: sqlla.MakeInOperator(len(vs)), Column: "\"id\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q identityDeleteSQL) AccountID(v AccountID, exprs ...sqlla.Operator) identityDeleteSQL {
 	where := sqlla.ExprValue[int64]{Value: int64(v), Op: sqlla.Operators(exprs), Column: "\"account_id\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -1275,43 +1275,43 @@ func (q identityDeleteSQL) AccountIDIn(vs ...AccountID) identityDeleteSQL {
 		_vs = append(_vs, int64(v))
 	}
 	where := sqlla.ExprMultiValue[int64]{Values: _vs, Op: sqlla.MakeInOperator(len(vs)), Column: "\"account_id\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q identityDeleteSQL) Email(v string, exprs ...sqlla.Operator) identityDeleteSQL {
 	where := sqlla.ExprValue[string]{Value: v, Op: sqlla.Operators(exprs), Column: "\"email\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q identityDeleteSQL) EmailIn(vs ...string) identityDeleteSQL {
 	where := sqlla.ExprMultiValue[string]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "\"email\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q identityDeleteSQL) CreatedAt(v time.Time, exprs ...sqlla.Operator) identityDeleteSQL {
 	where := sqlla.ExprValue[time.Time]{Value: v, Op: sqlla.Operators(exprs), Column: "\"created_at\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q identityDeleteSQL) CreatedAtIn(vs ...time.Time) identityDeleteSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "\"created_at\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q identityDeleteSQL) UpdatedAt(v time.Time, exprs ...sqlla.Operator) identityDeleteSQL {
 	where := sqlla.ExprValue[time.Time]{Value: v, Op: sqlla.Operators(exprs), Column: "\"updated_at\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q identityDeleteSQL) UpdatedAtIn(vs ...time.Time) identityDeleteSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "\"updated_at\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 

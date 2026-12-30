@@ -60,7 +60,7 @@ func (q groupSelectSQL) Or(qs ...groupSelectSQL) groupSelectSQL {
 	for _, q := range qs {
 		ws = append(ws, q.where)
 	}
-	q.where = append(q.where, sqlla.ExprOr(ws))
+	q.where = q.where.Append(sqlla.ExprOr(ws))
 	return q
 }
 
@@ -97,7 +97,7 @@ func (q groupSelectSQL) SetColumns(columns ...string) groupSelectSQL {
 }
 
 func (q groupSelectSQL) JoinClause(clause string) groupSelectSQL {
-	q.joinClauses = append(q.joinClauses, clause)
+	q.joinClauses = append(q.joinClauses[:len(q.joinClauses):len(q.joinClauses)], clause)
 	return q
 }
 
@@ -127,7 +127,7 @@ func (q groupSelectSQL) GroupBy(columns ...string) groupSelectSQL {
 
 func (q groupSelectSQL) ID(v GroupID, exprs ...sqlla.Operator) groupSelectSQL {
 	where := sqlla.ExprValue[int64]{Value: int64(v), Op: sqlla.Operators(exprs), Column: q.appendColumnPrefix("\"id\"")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -137,7 +137,7 @@ func (q groupSelectSQL) IDIn(vs ...GroupID) groupSelectSQL {
 		_vs = append(_vs, int64(v))
 	}
 	where := sqlla.ExprMultiValue[int64]{Values: _vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("\"id\"")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -149,13 +149,13 @@ func (q groupSelectSQL) OrderByID(order sqlla.Order) groupSelectSQL {
 
 func (q groupSelectSQL) Name(v string, exprs ...sqlla.Operator) groupSelectSQL {
 	where := sqlla.ExprValue[string]{Value: v, Op: sqlla.Operators(exprs), Column: q.appendColumnPrefix("\"name\"")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q groupSelectSQL) NameIn(vs ...string) groupSelectSQL {
 	where := sqlla.ExprMultiValue[string]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("\"name\"")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -167,7 +167,7 @@ func (q groupSelectSQL) OrderByName(order sqlla.Order) groupSelectSQL {
 
 func (q groupSelectSQL) LeaderAccountID(v AccountID, exprs ...sqlla.Operator) groupSelectSQL {
 	where := sqlla.ExprValue[int64]{Value: int64(v), Op: sqlla.Operators(exprs), Column: q.appendColumnPrefix("\"leader_account_id\"")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -177,7 +177,7 @@ func (q groupSelectSQL) LeaderAccountIDIn(vs ...AccountID) groupSelectSQL {
 		_vs = append(_vs, int64(v))
 	}
 	where := sqlla.ExprMultiValue[int64]{Values: _vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("\"leader_account_id\"")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -189,19 +189,19 @@ func (q groupSelectSQL) OrderByLeaderAccountID(order sqlla.Order) groupSelectSQL
 
 func (q groupSelectSQL) SubLeaderAccountID(v AccountID, exprs ...sqlla.Operator) groupSelectSQL {
 	where := sqlla.ExprNull[int64]{Value: sql.Null[int64]{V: int64(v), Valid: true}, Op: sqlla.Operators(exprs), Column: q.appendColumnPrefix("\"sub_leader_account_id\"")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q groupSelectSQL) SubLeaderAccountIDIsNull() groupSelectSQL {
 	where := sqlla.ExprNull[int64]{Value: sql.Null[int64]{Valid: false}, Op: sqlla.Operators{sqlla.OpEqual}, Column: q.appendColumnPrefix("\"sub_leader_account_id\"")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q groupSelectSQL) SubLeaderAccountIDIsNotNull() groupSelectSQL {
 	where := sqlla.ExprNull[int64]{Value: sql.Null[int64]{Valid: false}, Op: sqlla.Operators{sqlla.OpNot}, Column: q.appendColumnPrefix("\"sub_leader_account_id\"")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -211,7 +211,7 @@ func (q groupSelectSQL) SubLeaderAccountIDIn(vs ...AccountID) groupSelectSQL {
 		_vs = append(_vs, int64(v))
 	}
 	where := sqlla.ExprMultiValue[int64]{Values: _vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("\"sub_leader_account_id\"")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -223,19 +223,19 @@ func (q groupSelectSQL) OrderBySubLeaderAccountID(order sqlla.Order) groupSelect
 
 func (q groupSelectSQL) ChildGroupID(v GroupID, exprs ...sqlla.Operator) groupSelectSQL {
 	where := sqlla.ExprNull[int64]{Value: sql.Null[int64]{V: int64(v), Valid: true}, Op: sqlla.Operators(exprs), Column: q.appendColumnPrefix("\"child_group_id\"")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q groupSelectSQL) ChildGroupIDIsNull() groupSelectSQL {
 	where := sqlla.ExprNull[int64]{Value: sql.Null[int64]{Valid: false}, Op: sqlla.Operators{sqlla.OpEqual}, Column: q.appendColumnPrefix("\"child_group_id\"")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q groupSelectSQL) ChildGroupIDIsNotNull() groupSelectSQL {
 	where := sqlla.ExprNull[int64]{Value: sql.Null[int64]{Valid: false}, Op: sqlla.Operators{sqlla.OpNot}, Column: q.appendColumnPrefix("\"child_group_id\"")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -245,7 +245,7 @@ func (q groupSelectSQL) ChildGroupIDIn(vs ...GroupID) groupSelectSQL {
 		_vs = append(_vs, int64(v))
 	}
 	where := sqlla.ExprMultiValue[int64]{Values: _vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("\"child_group_id\"")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -257,13 +257,13 @@ func (q groupSelectSQL) OrderByChildGroupID(order sqlla.Order) groupSelectSQL {
 
 func (q groupSelectSQL) CreatedAt(v time.Time, exprs ...sqlla.Operator) groupSelectSQL {
 	where := sqlla.ExprValue[time.Time]{Value: v, Op: sqlla.Operators(exprs), Column: q.appendColumnPrefix("\"created_at\"")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q groupSelectSQL) CreatedAtIn(vs ...time.Time) groupSelectSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("\"created_at\"")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -275,13 +275,13 @@ func (q groupSelectSQL) OrderByCreatedAt(order sqlla.Order) groupSelectSQL {
 
 func (q groupSelectSQL) UpdatedAt(v time.Time, exprs ...sqlla.Operator) groupSelectSQL {
 	where := sqlla.ExprValue[time.Time]{Value: v, Op: sqlla.Operators(exprs), Column: q.appendColumnPrefix("\"updated_at\"")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q groupSelectSQL) UpdatedAtIn(vs ...time.Time) groupSelectSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("\"updated_at\"")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -498,7 +498,7 @@ func (q groupUpdateSQL) SetID(v GroupID) groupUpdateSQL {
 
 func (q groupUpdateSQL) WhereID(v GroupID, exprs ...sqlla.Operator) groupUpdateSQL {
 	where := sqlla.ExprValue[int64]{Value: int64(v), Op: sqlla.Operators(exprs), Column: "\"id\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -508,7 +508,7 @@ func (q groupUpdateSQL) WhereIDIn(vs ...GroupID) groupUpdateSQL {
 		_vs = append(_vs, int64(v))
 	}
 	where := sqlla.ExprMultiValue[int64]{Values: _vs, Op: sqlla.MakeInOperator(len(vs)), Column: "\"id\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -519,13 +519,13 @@ func (q groupUpdateSQL) SetName(v string) groupUpdateSQL {
 
 func (q groupUpdateSQL) WhereName(v string, exprs ...sqlla.Operator) groupUpdateSQL {
 	where := sqlla.ExprValue[string]{Value: v, Op: sqlla.Operators(exprs), Column: "\"name\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q groupUpdateSQL) WhereNameIn(vs ...string) groupUpdateSQL {
 	where := sqlla.ExprMultiValue[string]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "\"name\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -536,7 +536,7 @@ func (q groupUpdateSQL) SetLeaderAccountID(v AccountID) groupUpdateSQL {
 
 func (q groupUpdateSQL) WhereLeaderAccountID(v AccountID, exprs ...sqlla.Operator) groupUpdateSQL {
 	where := sqlla.ExprValue[int64]{Value: int64(v), Op: sqlla.Operators(exprs), Column: "\"leader_account_id\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -546,7 +546,7 @@ func (q groupUpdateSQL) WhereLeaderAccountIDIn(vs ...AccountID) groupUpdateSQL {
 		_vs = append(_vs, int64(v))
 	}
 	where := sqlla.ExprMultiValue[int64]{Values: _vs, Op: sqlla.MakeInOperator(len(vs)), Column: "\"leader_account_id\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -562,19 +562,19 @@ func (q groupUpdateSQL) SetSubLeaderAccountIDToNull() groupUpdateSQL {
 
 func (q groupUpdateSQL) WhereSubLeaderAccountID(v AccountID, exprs ...sqlla.Operator) groupUpdateSQL {
 	where := sqlla.ExprNull[int64]{Value: sql.Null[int64]{V: int64(v), Valid: true}, Op: sqlla.Operators(exprs), Column: "\"sub_leader_account_id\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q groupUpdateSQL) WhereSubLeaderAccountIDIsNull() groupUpdateSQL {
 	where := sqlla.ExprNull[int64]{Value: sql.Null[int64]{Valid: false}, Op: sqlla.Operators([]sqlla.Operator{sqlla.OpEqual}), Column: "\"sub_leader_account_id\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q groupUpdateSQL) WhereSubLeaderAccountIDIsNotNull() groupUpdateSQL {
 	where := sqlla.ExprNull[int64]{Value: sql.Null[int64]{Valid: false}, Op: sqlla.Operators([]sqlla.Operator{sqlla.OpNot}), Column: "\"sub_leader_account_id\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -584,7 +584,7 @@ func (q groupUpdateSQL) WhereSubLeaderAccountIDIn(vs ...AccountID) groupUpdateSQ
 		_vs = append(_vs, int64(v))
 	}
 	where := sqlla.ExprMultiValue[int64]{Values: _vs, Op: sqlla.MakeInOperator(len(vs)), Column: "\"sub_leader_account_id\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -600,19 +600,19 @@ func (q groupUpdateSQL) SetChildGroupIDToNull() groupUpdateSQL {
 
 func (q groupUpdateSQL) WhereChildGroupID(v GroupID, exprs ...sqlla.Operator) groupUpdateSQL {
 	where := sqlla.ExprNull[int64]{Value: sql.Null[int64]{V: int64(v), Valid: true}, Op: sqlla.Operators(exprs), Column: "\"child_group_id\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q groupUpdateSQL) WhereChildGroupIDIsNull() groupUpdateSQL {
 	where := sqlla.ExprNull[int64]{Value: sql.Null[int64]{Valid: false}, Op: sqlla.Operators([]sqlla.Operator{sqlla.OpEqual}), Column: "\"child_group_id\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q groupUpdateSQL) WhereChildGroupIDIsNotNull() groupUpdateSQL {
 	where := sqlla.ExprNull[int64]{Value: sql.Null[int64]{Valid: false}, Op: sqlla.Operators([]sqlla.Operator{sqlla.OpNot}), Column: "\"child_group_id\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -622,7 +622,7 @@ func (q groupUpdateSQL) WhereChildGroupIDIn(vs ...GroupID) groupUpdateSQL {
 		_vs = append(_vs, int64(v))
 	}
 	where := sqlla.ExprMultiValue[int64]{Values: _vs, Op: sqlla.MakeInOperator(len(vs)), Column: "\"child_group_id\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -633,13 +633,13 @@ func (q groupUpdateSQL) SetCreatedAt(v time.Time) groupUpdateSQL {
 
 func (q groupUpdateSQL) WhereCreatedAt(v time.Time, exprs ...sqlla.Operator) groupUpdateSQL {
 	where := sqlla.ExprValue[time.Time]{Value: v, Op: sqlla.Operators(exprs), Column: "\"created_at\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q groupUpdateSQL) WhereCreatedAtIn(vs ...time.Time) groupUpdateSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "\"created_at\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -650,13 +650,13 @@ func (q groupUpdateSQL) SetUpdatedAt(v time.Time) groupUpdateSQL {
 
 func (q groupUpdateSQL) WhereUpdatedAt(v time.Time, exprs ...sqlla.Operator) groupUpdateSQL {
 	where := sqlla.ExprValue[time.Time]{Value: v, Op: sqlla.Operators(exprs), Column: "\"updated_at\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q groupUpdateSQL) WhereUpdatedAtIn(vs ...time.Time) groupUpdateSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "\"updated_at\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -1495,7 +1495,7 @@ func (q groupSQL) Delete() groupDeleteSQL {
 
 func (q groupDeleteSQL) ID(v GroupID, exprs ...sqlla.Operator) groupDeleteSQL {
 	where := sqlla.ExprValue[int64]{Value: int64(v), Op: sqlla.Operators(exprs), Column: "\"id\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -1505,25 +1505,25 @@ func (q groupDeleteSQL) IDIn(vs ...GroupID) groupDeleteSQL {
 		_vs = append(_vs, int64(v))
 	}
 	where := sqlla.ExprMultiValue[int64]{Values: _vs, Op: sqlla.MakeInOperator(len(vs)), Column: "\"id\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q groupDeleteSQL) Name(v string, exprs ...sqlla.Operator) groupDeleteSQL {
 	where := sqlla.ExprValue[string]{Value: v, Op: sqlla.Operators(exprs), Column: "\"name\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q groupDeleteSQL) NameIn(vs ...string) groupDeleteSQL {
 	where := sqlla.ExprMultiValue[string]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "\"name\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q groupDeleteSQL) LeaderAccountID(v AccountID, exprs ...sqlla.Operator) groupDeleteSQL {
 	where := sqlla.ExprValue[int64]{Value: int64(v), Op: sqlla.Operators(exprs), Column: "\"leader_account_id\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -1533,25 +1533,25 @@ func (q groupDeleteSQL) LeaderAccountIDIn(vs ...AccountID) groupDeleteSQL {
 		_vs = append(_vs, int64(v))
 	}
 	where := sqlla.ExprMultiValue[int64]{Values: _vs, Op: sqlla.MakeInOperator(len(vs)), Column: "\"leader_account_id\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q groupDeleteSQL) SubLeaderAccountID(v AccountID, exprs ...sqlla.Operator) groupDeleteSQL {
 	where := sqlla.ExprNull[int64]{Value: sql.Null[int64]{V: int64(v), Valid: true}, Op: sqlla.Operators(exprs), Column: "\"sub_leader_account_id\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q groupDeleteSQL) SubLeaderAccountIDIsNull() groupDeleteSQL {
 	where := sqlla.ExprNull[int64]{Value: sql.Null[int64]{Valid: false}, Op: sqlla.Operators{sqlla.OpEqual}, Column: "\"sub_leader_account_id\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q groupDeleteSQL) SubLeaderAccountIDIsNotNull() groupDeleteSQL {
 	where := sqlla.ExprNull[int64]{Value: sql.Null[int64]{Valid: false}, Op: sqlla.Operators{sqlla.OpNot}, Column: "\"sub_leader_account_id\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -1561,25 +1561,25 @@ func (q groupDeleteSQL) SubLeaderAccountIDIn(vs ...AccountID) groupDeleteSQL {
 		_vs = append(_vs, int64(v))
 	}
 	where := sqlla.ExprMultiValue[int64]{Values: _vs, Op: sqlla.MakeInOperator(len(vs)), Column: "\"sub_leader_account_id\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q groupDeleteSQL) ChildGroupID(v GroupID, exprs ...sqlla.Operator) groupDeleteSQL {
 	where := sqlla.ExprNull[int64]{Value: sql.Null[int64]{V: int64(v), Valid: true}, Op: sqlla.Operators(exprs), Column: "\"child_group_id\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q groupDeleteSQL) ChildGroupIDIsNull() groupDeleteSQL {
 	where := sqlla.ExprNull[int64]{Value: sql.Null[int64]{Valid: false}, Op: sqlla.Operators{sqlla.OpEqual}, Column: "\"child_group_id\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q groupDeleteSQL) ChildGroupIDIsNotNull() groupDeleteSQL {
 	where := sqlla.ExprNull[int64]{Value: sql.Null[int64]{Valid: false}, Op: sqlla.Operators{sqlla.OpNot}, Column: "\"child_group_id\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -1589,31 +1589,31 @@ func (q groupDeleteSQL) ChildGroupIDIn(vs ...GroupID) groupDeleteSQL {
 		_vs = append(_vs, int64(v))
 	}
 	where := sqlla.ExprMultiValue[int64]{Values: _vs, Op: sqlla.MakeInOperator(len(vs)), Column: "\"child_group_id\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q groupDeleteSQL) CreatedAt(v time.Time, exprs ...sqlla.Operator) groupDeleteSQL {
 	where := sqlla.ExprValue[time.Time]{Value: v, Op: sqlla.Operators(exprs), Column: "\"created_at\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q groupDeleteSQL) CreatedAtIn(vs ...time.Time) groupDeleteSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "\"created_at\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q groupDeleteSQL) UpdatedAt(v time.Time, exprs ...sqlla.Operator) groupDeleteSQL {
 	where := sqlla.ExprValue[time.Time]{Value: v, Op: sqlla.Operators(exprs), Column: "\"updated_at\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q groupDeleteSQL) UpdatedAtIn(vs ...time.Time) groupDeleteSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "\"updated_at\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 

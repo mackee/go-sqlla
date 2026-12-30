@@ -64,7 +64,7 @@ func (q userItemSelectSQL) Or(qs ...userItemSelectSQL) userItemSelectSQL {
 	for _, q := range qs {
 		ws = append(ws, q.where)
 	}
-	q.where = append(q.where, sqlla.ExprOr(ws))
+	q.where = q.where.Append(sqlla.ExprOr(ws))
 	return q
 }
 
@@ -101,7 +101,7 @@ func (q userItemSelectSQL) SetColumns(columns ...string) userItemSelectSQL {
 }
 
 func (q userItemSelectSQL) JoinClause(clause string) userItemSelectSQL {
-	q.joinClauses = append(q.joinClauses, clause)
+	q.joinClauses = append(q.joinClauses[:len(q.joinClauses):len(q.joinClauses)], clause)
 	return q
 }
 
@@ -132,13 +132,13 @@ func (q userItemSelectSQL) GroupBy(columns ...string) userItemSelectSQL {
 
 func (q userItemSelectSQL) ID(v uint64, exprs ...sqlla.Operator) userItemSelectSQL {
 	where := sqlla.ExprValue[uint64]{Value: v, Op: sqlla.Operators(exprs), Column: q.appendColumnPrefix("`id`")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userItemSelectSQL) IDIn(vs ...uint64) userItemSelectSQL {
 	where := sqlla.ExprMultiValue[uint64]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("`id`")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -155,13 +155,13 @@ func (q userItemSelectSQL) OrderByID(order sqlla.Order) userItemSelectSQL {
 
 func (q userItemSelectSQL) UserID(v uint64, exprs ...sqlla.Operator) userItemSelectSQL {
 	where := sqlla.ExprValue[uint64]{Value: v, Op: sqlla.Operators(exprs), Column: q.appendColumnPrefix("`user_id`")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userItemSelectSQL) UserIDIn(vs ...uint64) userItemSelectSQL {
 	where := sqlla.ExprMultiValue[uint64]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("`user_id`")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -173,13 +173,13 @@ func (q userItemSelectSQL) OrderByUserID(order sqlla.Order) userItemSelectSQL {
 
 func (q userItemSelectSQL) ItemID(v string, exprs ...sqlla.Operator) userItemSelectSQL {
 	where := sqlla.ExprValue[string]{Value: v, Op: sqlla.Operators(exprs), Column: q.appendColumnPrefix("`item_id`")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userItemSelectSQL) ItemIDIn(vs ...string) userItemSelectSQL {
 	where := sqlla.ExprMultiValue[string]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("`item_id`")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -191,13 +191,13 @@ func (q userItemSelectSQL) OrderByItemID(order sqlla.Order) userItemSelectSQL {
 
 func (q userItemSelectSQL) IsUsed(v bool, exprs ...sqlla.Operator) userItemSelectSQL {
 	where := sqlla.ExprValue[bool]{Value: v, Op: sqlla.Operators(exprs), Column: q.appendColumnPrefix("`is_used`")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userItemSelectSQL) IsUsedIn(vs ...bool) userItemSelectSQL {
 	where := sqlla.ExprMultiValue[bool]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("`is_used`")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -209,13 +209,13 @@ func (q userItemSelectSQL) OrderByIsUsed(order sqlla.Order) userItemSelectSQL {
 
 func (q userItemSelectSQL) HasExtension(v sql.NullBool, exprs ...sqlla.Operator) userItemSelectSQL {
 	where := sqlla.ExprNull[bool]{Value: sql.Null[bool]{Valid: v.Valid, V: v.Bool}, Op: sqlla.Operators(exprs), Column: q.appendColumnPrefix("`has_extension`")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userItemSelectSQL) HasExtensionIn(vs ...sql.NullBool) userItemSelectSQL {
 	where := sqlla.ExprMultiValue[sql.NullBool]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("`has_extension`")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -227,13 +227,13 @@ func (q userItemSelectSQL) OrderByHasExtension(order sqlla.Order) userItemSelect
 
 func (q userItemSelectSQL) UsedAt(v sql.NullTime, exprs ...sqlla.Operator) userItemSelectSQL {
 	where := sqlla.ExprNull[time.Time]{Value: sql.Null[time.Time]{Valid: v.Valid, V: v.Time}, Op: sqlla.Operators(exprs), Column: q.appendColumnPrefix("`used_at`")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userItemSelectSQL) UsedAtIn(vs ...sql.NullTime) userItemSelectSQL {
 	where := sqlla.ExprMultiValue[sql.NullTime]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("`used_at`")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -446,13 +446,13 @@ func (q userItemUpdateSQL) SetID(v uint64) userItemUpdateSQL {
 
 func (q userItemUpdateSQL) WhereID(v uint64, exprs ...sqlla.Operator) userItemUpdateSQL {
 	where := sqlla.ExprValue[uint64]{Value: v, Op: sqlla.Operators(exprs), Column: "`id`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userItemUpdateSQL) WhereIDIn(vs ...uint64) userItemUpdateSQL {
 	where := sqlla.ExprMultiValue[uint64]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`id`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -463,13 +463,13 @@ func (q userItemUpdateSQL) SetUserID(v uint64) userItemUpdateSQL {
 
 func (q userItemUpdateSQL) WhereUserID(v uint64, exprs ...sqlla.Operator) userItemUpdateSQL {
 	where := sqlla.ExprValue[uint64]{Value: v, Op: sqlla.Operators(exprs), Column: "`user_id`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userItemUpdateSQL) WhereUserIDIn(vs ...uint64) userItemUpdateSQL {
 	where := sqlla.ExprMultiValue[uint64]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`user_id`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -480,13 +480,13 @@ func (q userItemUpdateSQL) SetItemID(v string) userItemUpdateSQL {
 
 func (q userItemUpdateSQL) WhereItemID(v string, exprs ...sqlla.Operator) userItemUpdateSQL {
 	where := sqlla.ExprValue[string]{Value: v, Op: sqlla.Operators(exprs), Column: "`item_id`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userItemUpdateSQL) WhereItemIDIn(vs ...string) userItemUpdateSQL {
 	where := sqlla.ExprMultiValue[string]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`item_id`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -497,13 +497,13 @@ func (q userItemUpdateSQL) SetIsUsed(v bool) userItemUpdateSQL {
 
 func (q userItemUpdateSQL) WhereIsUsed(v bool, exprs ...sqlla.Operator) userItemUpdateSQL {
 	where := sqlla.ExprValue[bool]{Value: v, Op: sqlla.Operators(exprs), Column: "`is_used`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userItemUpdateSQL) WhereIsUsedIn(vs ...bool) userItemUpdateSQL {
 	where := sqlla.ExprMultiValue[bool]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`is_used`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -514,13 +514,13 @@ func (q userItemUpdateSQL) SetHasExtension(v sql.NullBool) userItemUpdateSQL {
 
 func (q userItemUpdateSQL) WhereHasExtension(v sql.NullBool, exprs ...sqlla.Operator) userItemUpdateSQL {
 	where := sqlla.ExprNull[bool]{Value: sql.Null[bool]{Valid: v.Valid, V: v.Bool}, Op: sqlla.Operators(exprs), Column: "`has_extension`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userItemUpdateSQL) WhereHasExtensionIn(vs ...sql.NullBool) userItemUpdateSQL {
 	where := sqlla.ExprMultiValue[sql.NullBool]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`has_extension`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -531,13 +531,13 @@ func (q userItemUpdateSQL) SetUsedAt(v sql.NullTime) userItemUpdateSQL {
 
 func (q userItemUpdateSQL) WhereUsedAt(v sql.NullTime, exprs ...sqlla.Operator) userItemUpdateSQL {
 	where := sqlla.ExprNull[time.Time]{Value: sql.Null[time.Time]{Valid: v.Valid, V: v.Time}, Op: sqlla.Operators(exprs), Column: "`used_at`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userItemUpdateSQL) WhereUsedAtIn(vs ...sql.NullTime) userItemUpdateSQL {
 	where := sqlla.ExprMultiValue[sql.NullTime]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`used_at`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -943,73 +943,73 @@ func (q userItemSQL) Delete() userItemDeleteSQL {
 
 func (q userItemDeleteSQL) ID(v uint64, exprs ...sqlla.Operator) userItemDeleteSQL {
 	where := sqlla.ExprValue[uint64]{Value: v, Op: sqlla.Operators(exprs), Column: "`id`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userItemDeleteSQL) IDIn(vs ...uint64) userItemDeleteSQL {
 	where := sqlla.ExprMultiValue[uint64]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`id`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userItemDeleteSQL) UserID(v uint64, exprs ...sqlla.Operator) userItemDeleteSQL {
 	where := sqlla.ExprValue[uint64]{Value: v, Op: sqlla.Operators(exprs), Column: "`user_id`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userItemDeleteSQL) UserIDIn(vs ...uint64) userItemDeleteSQL {
 	where := sqlla.ExprMultiValue[uint64]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`user_id`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userItemDeleteSQL) ItemID(v string, exprs ...sqlla.Operator) userItemDeleteSQL {
 	where := sqlla.ExprValue[string]{Value: v, Op: sqlla.Operators(exprs), Column: "`item_id`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userItemDeleteSQL) ItemIDIn(vs ...string) userItemDeleteSQL {
 	where := sqlla.ExprMultiValue[string]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`item_id`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userItemDeleteSQL) IsUsed(v bool, exprs ...sqlla.Operator) userItemDeleteSQL {
 	where := sqlla.ExprValue[bool]{Value: v, Op: sqlla.Operators(exprs), Column: "`is_used`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userItemDeleteSQL) IsUsedIn(vs ...bool) userItemDeleteSQL {
 	where := sqlla.ExprMultiValue[bool]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`is_used`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userItemDeleteSQL) HasExtension(v sql.NullBool, exprs ...sqlla.Operator) userItemDeleteSQL {
 	where := sqlla.ExprNull[bool]{Value: sql.Null[bool]{Valid: v.Valid, V: v.Bool}, Op: sqlla.Operators(exprs), Column: "`has_extension`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userItemDeleteSQL) HasExtensionIn(vs ...sql.NullBool) userItemDeleteSQL {
 	where := sqlla.ExprMultiValue[sql.NullBool]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`has_extension`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userItemDeleteSQL) UsedAt(v sql.NullTime, exprs ...sqlla.Operator) userItemDeleteSQL {
 	where := sqlla.ExprNull[time.Time]{Value: sql.Null[time.Time]{Valid: v.Valid, V: v.Time}, Op: sqlla.Operators(exprs), Column: "`used_at`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userItemDeleteSQL) UsedAtIn(vs ...sql.NullTime) userItemDeleteSQL {
 	where := sqlla.ExprMultiValue[sql.NullTime]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`used_at`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
