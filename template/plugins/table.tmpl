@@ -146,7 +146,7 @@ func ({{ $receiver }} *{{ $tableTypeName }}) CreateMulti(ctx context.Context, db
 {{- if $hasPk }}{{ $sliceTypeName }},{{ end }} error) {
 	bi := New{{ $structName }}SQL().BulkInsert()
 	{{- if $hasPk }}
-	ids := make([]{{ $table.PkColumn.TypeName }}, len(inputs))
+	ids := make([]{{ $table.PkColumn.TypeName }}, 0, len(inputs))
 	{{- end }}
 	for _, input := range inputs {
 		bi.Append({{ $receiver }}.newCreateSQL(input))
