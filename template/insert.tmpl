@@ -226,8 +226,8 @@ func (q *{{ $camelName }}BulkInsertSQL) {{ $camelName }}InsertSQLToSqlPg(offset 
 		}
 	}
 
-	sms := make(sqlla.SetMaps, 0, len(q.insertSQLs))
-	for _, iq := range q.insertSQLs {
+	sms := make(sqlla.SetMaps, 0, len(iqs))
+	for _, iq := range iqs {
 		sms = append(sms, iq.setMap)
 	}
 

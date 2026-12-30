@@ -422,7 +422,7 @@ func (q identitySQL) Update() identityUpdateSQL {
 }
 
 func (q identityUpdateSQL) SetID(v IdentityID) identityUpdateSQL {
-	q.setMap["\"id\""] = int64(v)
+	q.setMap = q.setMap.With("\"id\"", int64(v))
 	return q
 }
 
@@ -443,7 +443,7 @@ func (q identityUpdateSQL) WhereIDIn(vs ...IdentityID) identityUpdateSQL {
 }
 
 func (q identityUpdateSQL) SetAccountID(v AccountID) identityUpdateSQL {
-	q.setMap["\"account_id\""] = int64(v)
+	q.setMap = q.setMap.With("\"account_id\"", int64(v))
 	return q
 }
 
@@ -464,7 +464,7 @@ func (q identityUpdateSQL) WhereAccountIDIn(vs ...AccountID) identityUpdateSQL {
 }
 
 func (q identityUpdateSQL) SetEmail(v string) identityUpdateSQL {
-	q.setMap["\"email\""] = v
+	q.setMap = q.setMap.With("\"email\"", v)
 	return q
 }
 
@@ -481,7 +481,7 @@ func (q identityUpdateSQL) WhereEmailIn(vs ...string) identityUpdateSQL {
 }
 
 func (q identityUpdateSQL) SetCreatedAt(v time.Time) identityUpdateSQL {
-	q.setMap["\"created_at\""] = v
+	q.setMap = q.setMap.With("\"created_at\"", v)
 	return q
 }
 
@@ -498,7 +498,7 @@ func (q identityUpdateSQL) WhereCreatedAtIn(vs ...time.Time) identityUpdateSQL {
 }
 
 func (q identityUpdateSQL) SetUpdatedAt(v time.Time) identityUpdateSQL {
-	q.setMap["\"updated_at\""] = v
+	q.setMap = q.setMap.With("\"updated_at\"", v)
 	return q
 }
 
@@ -598,27 +598,27 @@ func (q identitySQL) Insert() identityInsertSQL {
 }
 
 func (q identityInsertSQL) ValueID(v IdentityID) identityInsertSQL {
-	q.setMap["\"id\""] = int64(v)
+	q.setMap = q.setMap.With("\"id\"", int64(v))
 	return q
 }
 
 func (q identityInsertSQL) ValueAccountID(v AccountID) identityInsertSQL {
-	q.setMap["\"account_id\""] = int64(v)
+	q.setMap = q.setMap.With("\"account_id\"", int64(v))
 	return q
 }
 
 func (q identityInsertSQL) ValueEmail(v string) identityInsertSQL {
-	q.setMap["\"email\""] = v
+	q.setMap = q.setMap.With("\"email\"", v)
 	return q
 }
 
 func (q identityInsertSQL) ValueCreatedAt(v time.Time) identityInsertSQL {
-	q.setMap["\"created_at\""] = v
+	q.setMap = q.setMap.With("\"created_at\"", v)
 	return q
 }
 
 func (q identityInsertSQL) ValueUpdatedAt(v time.Time) identityInsertSQL {
-	q.setMap["\"updated_at\""] = v
+	q.setMap = q.setMap.With("\"updated_at\"", v)
 	return q
 }
 
@@ -734,8 +734,8 @@ func (q *identityBulkInsertSQL) identityInsertSQLToSqlPg(offset int) (string, in
 		}
 	}
 
-	sms := make(sqlla.SetMaps, 0, len(q.insertSQLs))
-	for _, iq := range q.insertSQLs {
+	sms := make(sqlla.SetMaps, 0, len(iqs))
+	for _, iq := range iqs {
 		sms = append(sms, iq.setMap)
 	}
 
@@ -865,77 +865,77 @@ func (q identityInsertSQL) OnConflictDoUpdate(target string) identityInsertOnCon
 }
 
 func (q identityInsertOnConflictDoUpdateSQL) ValueOnUpdateID(v IdentityID) identityInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"id\""] = int64(v)
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"id\"", int64(v))
 	return q
 }
 
 func (q identityInsertOnConflictDoUpdateSQL) RawValueOnUpdateID(v sqlla.SetMapRawValue) identityInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"id\""] = v
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"id\"", v)
 	return q
 }
 
 func (q identityInsertOnConflictDoUpdateSQL) SameOnUpdateID() identityInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"id\""] = sqlla.SetMapRawValue(`"excluded".` + "\"id\"")
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"id\"", sqlla.SetMapRawValue(`"excluded".`+"\"id\""))
 	return q
 }
 
 func (q identityInsertOnConflictDoUpdateSQL) ValueOnUpdateAccountID(v AccountID) identityInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"account_id\""] = int64(v)
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"account_id\"", int64(v))
 	return q
 }
 
 func (q identityInsertOnConflictDoUpdateSQL) RawValueOnUpdateAccountID(v sqlla.SetMapRawValue) identityInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"account_id\""] = v
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"account_id\"", v)
 	return q
 }
 
 func (q identityInsertOnConflictDoUpdateSQL) SameOnUpdateAccountID() identityInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"account_id\""] = sqlla.SetMapRawValue(`"excluded".` + "\"account_id\"")
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"account_id\"", sqlla.SetMapRawValue(`"excluded".`+"\"account_id\""))
 	return q
 }
 
 func (q identityInsertOnConflictDoUpdateSQL) ValueOnUpdateEmail(v string) identityInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"email\""] = v
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"email\"", v)
 	return q
 }
 
 func (q identityInsertOnConflictDoUpdateSQL) RawValueOnUpdateEmail(v sqlla.SetMapRawValue) identityInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"email\""] = v
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"email\"", v)
 	return q
 }
 
 func (q identityInsertOnConflictDoUpdateSQL) SameOnUpdateEmail() identityInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"email\""] = sqlla.SetMapRawValue(`"excluded".` + "\"email\"")
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"email\"", sqlla.SetMapRawValue(`"excluded".`+"\"email\""))
 	return q
 }
 
 func (q identityInsertOnConflictDoUpdateSQL) ValueOnUpdateCreatedAt(v time.Time) identityInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"created_at\""] = v
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"created_at\"", v)
 	return q
 }
 
 func (q identityInsertOnConflictDoUpdateSQL) RawValueOnUpdateCreatedAt(v sqlla.SetMapRawValue) identityInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"created_at\""] = v
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"created_at\"", v)
 	return q
 }
 
 func (q identityInsertOnConflictDoUpdateSQL) SameOnUpdateCreatedAt() identityInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"created_at\""] = sqlla.SetMapRawValue(`"excluded".` + "\"created_at\"")
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"created_at\"", sqlla.SetMapRawValue(`"excluded".`+"\"created_at\""))
 	return q
 }
 
 func (q identityInsertOnConflictDoUpdateSQL) ValueOnUpdateUpdatedAt(v time.Time) identityInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"updated_at\""] = v
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"updated_at\"", v)
 	return q
 }
 
 func (q identityInsertOnConflictDoUpdateSQL) RawValueOnUpdateUpdatedAt(v sqlla.SetMapRawValue) identityInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"updated_at\""] = v
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"updated_at\"", v)
 	return q
 }
 
 func (q identityInsertOnConflictDoUpdateSQL) SameOnUpdateUpdatedAt() identityInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"updated_at\""] = sqlla.SetMapRawValue(`"excluded".` + "\"updated_at\"")
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"updated_at\"", sqlla.SetMapRawValue(`"excluded".`+"\"updated_at\""))
 	return q
 }
 
@@ -1085,77 +1085,77 @@ func (q *identityBulkInsertSQL) OnConflictDoUpdate(target string) identityBulkIn
 }
 
 func (q identityBulkInsertOnConflictDoUpdateSQL) ValueOnUpdateID(v IdentityID) identityBulkInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"id\""] = int64(v)
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"id\"", int64(v))
 	return q
 }
 
 func (q identityBulkInsertOnConflictDoUpdateSQL) RawValueOnUpdateID(v sqlla.SetMapRawValue) identityBulkInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"id\""] = v
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"id\"", v)
 	return q
 }
 
 func (q identityBulkInsertOnConflictDoUpdateSQL) SameOnUpdateID() identityBulkInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"id\""] = sqlla.SetMapRawValue(`"excluded".` + "\"id\"")
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"id\"", sqlla.SetMapRawValue(`"excluded".`+"\"id\""))
 	return q
 }
 
 func (q identityBulkInsertOnConflictDoUpdateSQL) ValueOnUpdateAccountID(v AccountID) identityBulkInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"account_id\""] = int64(v)
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"account_id\"", int64(v))
 	return q
 }
 
 func (q identityBulkInsertOnConflictDoUpdateSQL) RawValueOnUpdateAccountID(v sqlla.SetMapRawValue) identityBulkInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"account_id\""] = v
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"account_id\"", v)
 	return q
 }
 
 func (q identityBulkInsertOnConflictDoUpdateSQL) SameOnUpdateAccountID() identityBulkInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"account_id\""] = sqlla.SetMapRawValue(`"excluded".` + "\"account_id\"")
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"account_id\"", sqlla.SetMapRawValue(`"excluded".`+"\"account_id\""))
 	return q
 }
 
 func (q identityBulkInsertOnConflictDoUpdateSQL) ValueOnUpdateEmail(v string) identityBulkInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"email\""] = v
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"email\"", v)
 	return q
 }
 
 func (q identityBulkInsertOnConflictDoUpdateSQL) RawValueOnUpdateEmail(v sqlla.SetMapRawValue) identityBulkInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"email\""] = v
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"email\"", v)
 	return q
 }
 
 func (q identityBulkInsertOnConflictDoUpdateSQL) SameOnUpdateEmail() identityBulkInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"email\""] = sqlla.SetMapRawValue(`"excluded".` + "\"email\"")
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"email\"", sqlla.SetMapRawValue(`"excluded".`+"\"email\""))
 	return q
 }
 
 func (q identityBulkInsertOnConflictDoUpdateSQL) ValueOnUpdateCreatedAt(v time.Time) identityBulkInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"created_at\""] = v
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"created_at\"", v)
 	return q
 }
 
 func (q identityBulkInsertOnConflictDoUpdateSQL) RawValueOnUpdateCreatedAt(v sqlla.SetMapRawValue) identityBulkInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"created_at\""] = v
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"created_at\"", v)
 	return q
 }
 
 func (q identityBulkInsertOnConflictDoUpdateSQL) SameOnUpdateCreatedAt() identityBulkInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"created_at\""] = sqlla.SetMapRawValue(`"excluded".` + "\"created_at\"")
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"created_at\"", sqlla.SetMapRawValue(`"excluded".`+"\"created_at\""))
 	return q
 }
 
 func (q identityBulkInsertOnConflictDoUpdateSQL) ValueOnUpdateUpdatedAt(v time.Time) identityBulkInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"updated_at\""] = v
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"updated_at\"", v)
 	return q
 }
 
 func (q identityBulkInsertOnConflictDoUpdateSQL) RawValueOnUpdateUpdatedAt(v sqlla.SetMapRawValue) identityBulkInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"updated_at\""] = v
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"updated_at\"", v)
 	return q
 }
 
 func (q identityBulkInsertOnConflictDoUpdateSQL) SameOnUpdateUpdatedAt() identityBulkInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"updated_at\""] = sqlla.SetMapRawValue(`"excluded".` + "\"updated_at\"")
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"updated_at\"", sqlla.SetMapRawValue(`"excluded".`+"\"updated_at\""))
 	return q
 }
 

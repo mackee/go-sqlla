@@ -459,7 +459,7 @@ func (q userSQL) Update() userUpdateSQL {
 }
 
 func (q userUpdateSQL) SetID(v int64) userUpdateSQL {
-	q.setMap["`id`"] = v
+	q.setMap = q.setMap.With("`id`", v)
 	return q
 }
 
@@ -476,7 +476,7 @@ func (q userUpdateSQL) WhereIDIn(vs ...int64) userUpdateSQL {
 }
 
 func (q userUpdateSQL) SetName(v string) userUpdateSQL {
-	q.setMap["`name`"] = v
+	q.setMap = q.setMap.With("`name`", v)
 	return q
 }
 
@@ -493,7 +493,7 @@ func (q userUpdateSQL) WhereNameIn(vs ...string) userUpdateSQL {
 }
 
 func (q userUpdateSQL) SetEmail(v string) userUpdateSQL {
-	q.setMap["`email`"] = v
+	q.setMap = q.setMap.With("`email`", v)
 	return q
 }
 
@@ -510,7 +510,7 @@ func (q userUpdateSQL) WhereEmailIn(vs ...string) userUpdateSQL {
 }
 
 func (q userUpdateSQL) SetAge(v int) userUpdateSQL {
-	q.setMap["`age`"] = v
+	q.setMap = q.setMap.With("`age`", v)
 	return q
 }
 
@@ -527,7 +527,7 @@ func (q userUpdateSQL) WhereAgeIn(vs ...int) userUpdateSQL {
 }
 
 func (q userUpdateSQL) SetIsActive(v bool) userUpdateSQL {
-	q.setMap["`is_active`"] = v
+	q.setMap = q.setMap.With("`is_active`", v)
 	return q
 }
 
@@ -544,7 +544,7 @@ func (q userUpdateSQL) WhereIsActiveIn(vs ...bool) userUpdateSQL {
 }
 
 func (q userUpdateSQL) SetCreatedAt(v time.Time) userUpdateSQL {
-	q.setMap["`created_at`"] = v
+	q.setMap = q.setMap.With("`created_at`", v)
 	return q
 }
 
@@ -561,7 +561,7 @@ func (q userUpdateSQL) WhereCreatedAtIn(vs ...time.Time) userUpdateSQL {
 }
 
 func (q userUpdateSQL) SetUpdatedAt(v time.Time) userUpdateSQL {
-	q.setMap["`updated_at`"] = v
+	q.setMap = q.setMap.With("`updated_at`", v)
 	return q
 }
 
@@ -642,37 +642,37 @@ func (q userSQL) Insert() userInsertSQL {
 }
 
 func (q userInsertSQL) ValueID(v int64) userInsertSQL {
-	q.setMap["`id`"] = v
+	q.setMap = q.setMap.With("`id`", v)
 	return q
 }
 
 func (q userInsertSQL) ValueName(v string) userInsertSQL {
-	q.setMap["`name`"] = v
+	q.setMap = q.setMap.With("`name`", v)
 	return q
 }
 
 func (q userInsertSQL) ValueEmail(v string) userInsertSQL {
-	q.setMap["`email`"] = v
+	q.setMap = q.setMap.With("`email`", v)
 	return q
 }
 
 func (q userInsertSQL) ValueAge(v int) userInsertSQL {
-	q.setMap["`age`"] = v
+	q.setMap = q.setMap.With("`age`", v)
 	return q
 }
 
 func (q userInsertSQL) ValueIsActive(v bool) userInsertSQL {
-	q.setMap["`is_active`"] = v
+	q.setMap = q.setMap.With("`is_active`", v)
 	return q
 }
 
 func (q userInsertSQL) ValueCreatedAt(v time.Time) userInsertSQL {
-	q.setMap["`created_at`"] = v
+	q.setMap = q.setMap.With("`created_at`", v)
 	return q
 }
 
 func (q userInsertSQL) ValueUpdatedAt(v time.Time) userInsertSQL {
-	q.setMap["`updated_at`"] = v
+	q.setMap = q.setMap.With("`updated_at`", v)
 	return q
 }
 
@@ -781,8 +781,8 @@ func (q *userBulkInsertSQL) userInsertSQLToSql() (string, []any, error) {
 		}
 	}
 
-	sms := make(sqlla.SetMaps, 0, len(q.insertSQLs))
-	for _, iq := range q.insertSQLs {
+	sms := make(sqlla.SetMaps, 0, len(iqs))
+	for _, iq := range iqs {
 		sms = append(sms, iq.setMap)
 	}
 
@@ -822,107 +822,107 @@ func (q userInsertSQL) OnDuplicateKeyUpdate() userInsertOnDuplicateKeyUpdateSQL 
 }
 
 func (q userInsertOnDuplicateKeyUpdateSQL) ValueOnUpdateID(v int64) userInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`id`"] = v
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`id`", v)
 	return q
 }
 
 func (q userInsertOnDuplicateKeyUpdateSQL) RawValueOnUpdateID(v sqlla.SetMapRawValue) userInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`id`"] = v
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`id`", v)
 	return q
 }
 
 func (q userInsertOnDuplicateKeyUpdateSQL) SameOnUpdateID() userInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`id`"] = sqlla.SetMapRawValue("VALUES(" + "`id`" + ")")
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`id`", sqlla.SetMapRawValue("VALUES("+"`id`"+")"))
 	return q
 }
 
 func (q userInsertOnDuplicateKeyUpdateSQL) ValueOnUpdateName(v string) userInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`name`"] = v
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`name`", v)
 	return q
 }
 
 func (q userInsertOnDuplicateKeyUpdateSQL) RawValueOnUpdateName(v sqlla.SetMapRawValue) userInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`name`"] = v
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`name`", v)
 	return q
 }
 
 func (q userInsertOnDuplicateKeyUpdateSQL) SameOnUpdateName() userInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`name`"] = sqlla.SetMapRawValue("VALUES(" + "`name`" + ")")
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`name`", sqlla.SetMapRawValue("VALUES("+"`name`"+")"))
 	return q
 }
 
 func (q userInsertOnDuplicateKeyUpdateSQL) ValueOnUpdateEmail(v string) userInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`email`"] = v
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`email`", v)
 	return q
 }
 
 func (q userInsertOnDuplicateKeyUpdateSQL) RawValueOnUpdateEmail(v sqlla.SetMapRawValue) userInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`email`"] = v
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`email`", v)
 	return q
 }
 
 func (q userInsertOnDuplicateKeyUpdateSQL) SameOnUpdateEmail() userInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`email`"] = sqlla.SetMapRawValue("VALUES(" + "`email`" + ")")
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`email`", sqlla.SetMapRawValue("VALUES("+"`email`"+")"))
 	return q
 }
 
 func (q userInsertOnDuplicateKeyUpdateSQL) ValueOnUpdateAge(v int) userInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`age`"] = v
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`age`", v)
 	return q
 }
 
 func (q userInsertOnDuplicateKeyUpdateSQL) RawValueOnUpdateAge(v sqlla.SetMapRawValue) userInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`age`"] = v
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`age`", v)
 	return q
 }
 
 func (q userInsertOnDuplicateKeyUpdateSQL) SameOnUpdateAge() userInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`age`"] = sqlla.SetMapRawValue("VALUES(" + "`age`" + ")")
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`age`", sqlla.SetMapRawValue("VALUES("+"`age`"+")"))
 	return q
 }
 
 func (q userInsertOnDuplicateKeyUpdateSQL) ValueOnUpdateIsActive(v bool) userInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`is_active`"] = v
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`is_active`", v)
 	return q
 }
 
 func (q userInsertOnDuplicateKeyUpdateSQL) RawValueOnUpdateIsActive(v sqlla.SetMapRawValue) userInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`is_active`"] = v
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`is_active`", v)
 	return q
 }
 
 func (q userInsertOnDuplicateKeyUpdateSQL) SameOnUpdateIsActive() userInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`is_active`"] = sqlla.SetMapRawValue("VALUES(" + "`is_active`" + ")")
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`is_active`", sqlla.SetMapRawValue("VALUES("+"`is_active`"+")"))
 	return q
 }
 
 func (q userInsertOnDuplicateKeyUpdateSQL) ValueOnUpdateCreatedAt(v time.Time) userInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`created_at`"] = v
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`created_at`", v)
 	return q
 }
 
 func (q userInsertOnDuplicateKeyUpdateSQL) RawValueOnUpdateCreatedAt(v sqlla.SetMapRawValue) userInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`created_at`"] = v
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`created_at`", v)
 	return q
 }
 
 func (q userInsertOnDuplicateKeyUpdateSQL) SameOnUpdateCreatedAt() userInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`created_at`"] = sqlla.SetMapRawValue("VALUES(" + "`created_at`" + ")")
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`created_at`", sqlla.SetMapRawValue("VALUES("+"`created_at`"+")"))
 	return q
 }
 
 func (q userInsertOnDuplicateKeyUpdateSQL) ValueOnUpdateUpdatedAt(v time.Time) userInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`updated_at`"] = v
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`updated_at`", v)
 	return q
 }
 
 func (q userInsertOnDuplicateKeyUpdateSQL) RawValueOnUpdateUpdatedAt(v sqlla.SetMapRawValue) userInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`updated_at`"] = v
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`updated_at`", v)
 	return q
 }
 
 func (q userInsertOnDuplicateKeyUpdateSQL) SameOnUpdateUpdatedAt() userInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`updated_at`"] = sqlla.SetMapRawValue("VALUES(" + "`updated_at`" + ")")
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`updated_at`", sqlla.SetMapRawValue("VALUES("+"`updated_at`"+")"))
 	return q
 }
 

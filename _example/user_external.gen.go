@@ -421,7 +421,7 @@ func (q userExternalSQL) Update() userExternalUpdateSQL {
 }
 
 func (q userExternalUpdateSQL) SetID(v uint64) userExternalUpdateSQL {
-	q.setMap["`id`"] = v
+	q.setMap = q.setMap.With("`id`", v)
 	return q
 }
 
@@ -438,7 +438,7 @@ func (q userExternalUpdateSQL) WhereIDIn(vs ...uint64) userExternalUpdateSQL {
 }
 
 func (q userExternalUpdateSQL) SetUserID(v uint64) userExternalUpdateSQL {
-	q.setMap["`user_id`"] = v
+	q.setMap = q.setMap.With("`user_id`", v)
 	return q
 }
 
@@ -455,7 +455,7 @@ func (q userExternalUpdateSQL) WhereUserIDIn(vs ...uint64) userExternalUpdateSQL
 }
 
 func (q userExternalUpdateSQL) SetIconImage(v []byte) userExternalUpdateSQL {
-	q.setMap["`icon_image`"] = v
+	q.setMap = q.setMap.With("`icon_image`", v)
 	return q
 }
 
@@ -472,7 +472,7 @@ func (q userExternalUpdateSQL) WhereIconImageIn(vs ...[]byte) userExternalUpdate
 }
 
 func (q userExternalUpdateSQL) SetCreatedAt(v time.Time) userExternalUpdateSQL {
-	q.setMap["`created_at`"] = v
+	q.setMap = q.setMap.With("`created_at`", v)
 	return q
 }
 
@@ -489,7 +489,7 @@ func (q userExternalUpdateSQL) WhereCreatedAtIn(vs ...time.Time) userExternalUpd
 }
 
 func (q userExternalUpdateSQL) SetUpdatedAt(v time.Time) userExternalUpdateSQL {
-	q.setMap["`updated_at`"] = v
+	q.setMap = q.setMap.With("`updated_at`", v)
 	return q
 }
 
@@ -570,27 +570,27 @@ func (q userExternalSQL) Insert() userExternalInsertSQL {
 }
 
 func (q userExternalInsertSQL) ValueID(v uint64) userExternalInsertSQL {
-	q.setMap["`id`"] = v
+	q.setMap = q.setMap.With("`id`", v)
 	return q
 }
 
 func (q userExternalInsertSQL) ValueUserID(v uint64) userExternalInsertSQL {
-	q.setMap["`user_id`"] = v
+	q.setMap = q.setMap.With("`user_id`", v)
 	return q
 }
 
 func (q userExternalInsertSQL) ValueIconImage(v []byte) userExternalInsertSQL {
-	q.setMap["`icon_image`"] = v
+	q.setMap = q.setMap.With("`icon_image`", v)
 	return q
 }
 
 func (q userExternalInsertSQL) ValueCreatedAt(v time.Time) userExternalInsertSQL {
-	q.setMap["`created_at`"] = v
+	q.setMap = q.setMap.With("`created_at`", v)
 	return q
 }
 
 func (q userExternalInsertSQL) ValueUpdatedAt(v time.Time) userExternalInsertSQL {
-	q.setMap["`updated_at`"] = v
+	q.setMap = q.setMap.With("`updated_at`", v)
 	return q
 }
 
@@ -699,8 +699,8 @@ func (q *userExternalBulkInsertSQL) userExternalInsertSQLToSql() (string, []any,
 		}
 	}
 
-	sms := make(sqlla.SetMaps, 0, len(q.insertSQLs))
-	for _, iq := range q.insertSQLs {
+	sms := make(sqlla.SetMaps, 0, len(iqs))
+	for _, iq := range iqs {
 		sms = append(sms, iq.setMap)
 	}
 
@@ -740,77 +740,77 @@ func (q userExternalInsertSQL) OnDuplicateKeyUpdate() userExternalInsertOnDuplic
 }
 
 func (q userExternalInsertOnDuplicateKeyUpdateSQL) ValueOnUpdateID(v uint64) userExternalInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`id`"] = v
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`id`", v)
 	return q
 }
 
 func (q userExternalInsertOnDuplicateKeyUpdateSQL) RawValueOnUpdateID(v sqlla.SetMapRawValue) userExternalInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`id`"] = v
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`id`", v)
 	return q
 }
 
 func (q userExternalInsertOnDuplicateKeyUpdateSQL) SameOnUpdateID() userExternalInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`id`"] = sqlla.SetMapRawValue("VALUES(" + "`id`" + ")")
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`id`", sqlla.SetMapRawValue("VALUES("+"`id`"+")"))
 	return q
 }
 
 func (q userExternalInsertOnDuplicateKeyUpdateSQL) ValueOnUpdateUserID(v uint64) userExternalInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`user_id`"] = v
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`user_id`", v)
 	return q
 }
 
 func (q userExternalInsertOnDuplicateKeyUpdateSQL) RawValueOnUpdateUserID(v sqlla.SetMapRawValue) userExternalInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`user_id`"] = v
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`user_id`", v)
 	return q
 }
 
 func (q userExternalInsertOnDuplicateKeyUpdateSQL) SameOnUpdateUserID() userExternalInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`user_id`"] = sqlla.SetMapRawValue("VALUES(" + "`user_id`" + ")")
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`user_id`", sqlla.SetMapRawValue("VALUES("+"`user_id`"+")"))
 	return q
 }
 
 func (q userExternalInsertOnDuplicateKeyUpdateSQL) ValueOnUpdateIconImage(v []byte) userExternalInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`icon_image`"] = v
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`icon_image`", v)
 	return q
 }
 
 func (q userExternalInsertOnDuplicateKeyUpdateSQL) RawValueOnUpdateIconImage(v sqlla.SetMapRawValue) userExternalInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`icon_image`"] = v
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`icon_image`", v)
 	return q
 }
 
 func (q userExternalInsertOnDuplicateKeyUpdateSQL) SameOnUpdateIconImage() userExternalInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`icon_image`"] = sqlla.SetMapRawValue("VALUES(" + "`icon_image`" + ")")
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`icon_image`", sqlla.SetMapRawValue("VALUES("+"`icon_image`"+")"))
 	return q
 }
 
 func (q userExternalInsertOnDuplicateKeyUpdateSQL) ValueOnUpdateCreatedAt(v time.Time) userExternalInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`created_at`"] = v
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`created_at`", v)
 	return q
 }
 
 func (q userExternalInsertOnDuplicateKeyUpdateSQL) RawValueOnUpdateCreatedAt(v sqlla.SetMapRawValue) userExternalInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`created_at`"] = v
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`created_at`", v)
 	return q
 }
 
 func (q userExternalInsertOnDuplicateKeyUpdateSQL) SameOnUpdateCreatedAt() userExternalInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`created_at`"] = sqlla.SetMapRawValue("VALUES(" + "`created_at`" + ")")
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`created_at`", sqlla.SetMapRawValue("VALUES("+"`created_at`"+")"))
 	return q
 }
 
 func (q userExternalInsertOnDuplicateKeyUpdateSQL) ValueOnUpdateUpdatedAt(v time.Time) userExternalInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`updated_at`"] = v
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`updated_at`", v)
 	return q
 }
 
 func (q userExternalInsertOnDuplicateKeyUpdateSQL) RawValueOnUpdateUpdatedAt(v sqlla.SetMapRawValue) userExternalInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`updated_at`"] = v
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`updated_at`", v)
 	return q
 }
 
 func (q userExternalInsertOnDuplicateKeyUpdateSQL) SameOnUpdateUpdatedAt() userExternalInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`updated_at`"] = sqlla.SetMapRawValue("VALUES(" + "`updated_at`" + ")")
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`updated_at`", sqlla.SetMapRawValue("VALUES("+"`updated_at`"+")"))
 	return q
 }
 

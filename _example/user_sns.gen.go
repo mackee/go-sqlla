@@ -402,7 +402,7 @@ func (q userSNSSQL) Update() userSNSUpdateSQL {
 }
 
 func (q userSNSUpdateSQL) SetID(v uint64) userSNSUpdateSQL {
-	q.setMap["`id`"] = v
+	q.setMap = q.setMap.With("`id`", v)
 	return q
 }
 
@@ -419,7 +419,7 @@ func (q userSNSUpdateSQL) WhereIDIn(vs ...uint64) userSNSUpdateSQL {
 }
 
 func (q userSNSUpdateSQL) SetSNSType(v string) userSNSUpdateSQL {
-	q.setMap["`sns_type`"] = v
+	q.setMap = q.setMap.With("`sns_type`", v)
 	return q
 }
 
@@ -436,7 +436,7 @@ func (q userSNSUpdateSQL) WhereSNSTypeIn(vs ...string) userSNSUpdateSQL {
 }
 
 func (q userSNSUpdateSQL) SetCreatedAt(v time.Time) userSNSUpdateSQL {
-	q.setMap["`created_at`"] = v
+	q.setMap = q.setMap.With("`created_at`", v)
 	return q
 }
 
@@ -453,7 +453,7 @@ func (q userSNSUpdateSQL) WhereCreatedAtIn(vs ...time.Time) userSNSUpdateSQL {
 }
 
 func (q userSNSUpdateSQL) SetUpdatedAt(v time.Time) userSNSUpdateSQL {
-	q.setMap["`updated_at`"] = v
+	q.setMap = q.setMap.With("`updated_at`", v)
 	return q
 }
 
@@ -534,22 +534,22 @@ func (q userSNSSQL) Insert() userSNSInsertSQL {
 }
 
 func (q userSNSInsertSQL) ValueID(v uint64) userSNSInsertSQL {
-	q.setMap["`id`"] = v
+	q.setMap = q.setMap.With("`id`", v)
 	return q
 }
 
 func (q userSNSInsertSQL) ValueSNSType(v string) userSNSInsertSQL {
-	q.setMap["`sns_type`"] = v
+	q.setMap = q.setMap.With("`sns_type`", v)
 	return q
 }
 
 func (q userSNSInsertSQL) ValueCreatedAt(v time.Time) userSNSInsertSQL {
-	q.setMap["`created_at`"] = v
+	q.setMap = q.setMap.With("`created_at`", v)
 	return q
 }
 
 func (q userSNSInsertSQL) ValueUpdatedAt(v time.Time) userSNSInsertSQL {
-	q.setMap["`updated_at`"] = v
+	q.setMap = q.setMap.With("`updated_at`", v)
 	return q
 }
 
@@ -658,8 +658,8 @@ func (q *userSNSBulkInsertSQL) userSNSInsertSQLToSql() (string, []any, error) {
 		}
 	}
 
-	sms := make(sqlla.SetMaps, 0, len(q.insertSQLs))
-	for _, iq := range q.insertSQLs {
+	sms := make(sqlla.SetMaps, 0, len(iqs))
+	for _, iq := range iqs {
 		sms = append(sms, iq.setMap)
 	}
 
@@ -699,62 +699,62 @@ func (q userSNSInsertSQL) OnDuplicateKeyUpdate() userSNSInsertOnDuplicateKeyUpda
 }
 
 func (q userSNSInsertOnDuplicateKeyUpdateSQL) ValueOnUpdateID(v uint64) userSNSInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`id`"] = v
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`id`", v)
 	return q
 }
 
 func (q userSNSInsertOnDuplicateKeyUpdateSQL) RawValueOnUpdateID(v sqlla.SetMapRawValue) userSNSInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`id`"] = v
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`id`", v)
 	return q
 }
 
 func (q userSNSInsertOnDuplicateKeyUpdateSQL) SameOnUpdateID() userSNSInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`id`"] = sqlla.SetMapRawValue("VALUES(" + "`id`" + ")")
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`id`", sqlla.SetMapRawValue("VALUES("+"`id`"+")"))
 	return q
 }
 
 func (q userSNSInsertOnDuplicateKeyUpdateSQL) ValueOnUpdateSNSType(v string) userSNSInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`sns_type`"] = v
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`sns_type`", v)
 	return q
 }
 
 func (q userSNSInsertOnDuplicateKeyUpdateSQL) RawValueOnUpdateSNSType(v sqlla.SetMapRawValue) userSNSInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`sns_type`"] = v
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`sns_type`", v)
 	return q
 }
 
 func (q userSNSInsertOnDuplicateKeyUpdateSQL) SameOnUpdateSNSType() userSNSInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`sns_type`"] = sqlla.SetMapRawValue("VALUES(" + "`sns_type`" + ")")
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`sns_type`", sqlla.SetMapRawValue("VALUES("+"`sns_type`"+")"))
 	return q
 }
 
 func (q userSNSInsertOnDuplicateKeyUpdateSQL) ValueOnUpdateCreatedAt(v time.Time) userSNSInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`created_at`"] = v
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`created_at`", v)
 	return q
 }
 
 func (q userSNSInsertOnDuplicateKeyUpdateSQL) RawValueOnUpdateCreatedAt(v sqlla.SetMapRawValue) userSNSInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`created_at`"] = v
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`created_at`", v)
 	return q
 }
 
 func (q userSNSInsertOnDuplicateKeyUpdateSQL) SameOnUpdateCreatedAt() userSNSInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`created_at`"] = sqlla.SetMapRawValue("VALUES(" + "`created_at`" + ")")
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`created_at`", sqlla.SetMapRawValue("VALUES("+"`created_at`"+")"))
 	return q
 }
 
 func (q userSNSInsertOnDuplicateKeyUpdateSQL) ValueOnUpdateUpdatedAt(v time.Time) userSNSInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`updated_at`"] = v
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`updated_at`", v)
 	return q
 }
 
 func (q userSNSInsertOnDuplicateKeyUpdateSQL) RawValueOnUpdateUpdatedAt(v sqlla.SetMapRawValue) userSNSInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`updated_at`"] = v
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`updated_at`", v)
 	return q
 }
 
 func (q userSNSInsertOnDuplicateKeyUpdateSQL) SameOnUpdateUpdatedAt() userSNSInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`updated_at`"] = sqlla.SetMapRawValue("VALUES(" + "`updated_at`" + ")")
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`updated_at`", sqlla.SetMapRawValue("VALUES("+"`updated_at`"+")"))
 	return q
 }
 

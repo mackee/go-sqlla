@@ -3,7 +3,7 @@
 {{- template "UpdateColumnNullT" . }}
 {{- else }}
 func (q {{ $smallTableName }}UpdateSQL) Set{{ .MethodName }}(v {{ .TypeName }}) {{ $smallTableName }}UpdateSQL {
-	q.setMap[{{ cquoteby .Name }}] = {{ .ExprValueIdentifier }}
+	q.setMap = q.setMap.With({{ cquoteby .Name }}, {{ .ExprValueIdentifier }})
 	return q
 }
 

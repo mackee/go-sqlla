@@ -499,7 +499,7 @@ func (q groupSQL) Update() groupUpdateSQL {
 }
 
 func (q groupUpdateSQL) SetID(v GroupID) groupUpdateSQL {
-	q.setMap["`id`"] = uint64(v)
+	q.setMap = q.setMap.With("`id`", uint64(v))
 	return q
 }
 
@@ -520,7 +520,7 @@ func (q groupUpdateSQL) WhereIDIn(vs ...GroupID) groupUpdateSQL {
 }
 
 func (q groupUpdateSQL) SetName(v string) groupUpdateSQL {
-	q.setMap["`name`"] = v
+	q.setMap = q.setMap.With("`name`", v)
 	return q
 }
 
@@ -537,7 +537,7 @@ func (q groupUpdateSQL) WhereNameIn(vs ...string) groupUpdateSQL {
 }
 
 func (q groupUpdateSQL) SetLeaderUserID(v UserId) groupUpdateSQL {
-	q.setMap["`leader_user_id`"] = uint64(v)
+	q.setMap = q.setMap.With("`leader_user_id`", uint64(v))
 	return q
 }
 
@@ -558,12 +558,12 @@ func (q groupUpdateSQL) WhereLeaderUserIDIn(vs ...UserId) groupUpdateSQL {
 }
 
 func (q groupUpdateSQL) SetSubLeaderUserID(v int64) groupUpdateSQL {
-	q.setMap["`sub_leader_user_id`"] = v
+	q.setMap = q.setMap.With("`sub_leader_user_id`", v)
 	return q
 }
 
 func (q groupUpdateSQL) SetSubLeaderUserIDToNull() groupUpdateSQL {
-	q.setMap["`sub_leader_user_id`"] = sql.Null[int64]{Valid: false}
+	q.setMap = q.setMap.With("`sub_leader_user_id`", sql.Null[int64]{Valid: false})
 	return q
 }
 
@@ -596,12 +596,12 @@ func (q groupUpdateSQL) WhereSubLeaderUserIDIn(vs ...int64) groupUpdateSQL {
 }
 
 func (q groupUpdateSQL) SetChildGroupID(v int64) groupUpdateSQL {
-	q.setMap["`child_group_id`"] = v
+	q.setMap = q.setMap.With("`child_group_id`", v)
 	return q
 }
 
 func (q groupUpdateSQL) SetChildGroupIDToNull() groupUpdateSQL {
-	q.setMap["`child_group_id`"] = sql.Null[int64]{Valid: false}
+	q.setMap = q.setMap.With("`child_group_id`", sql.Null[int64]{Valid: false})
 	return q
 }
 
@@ -634,7 +634,7 @@ func (q groupUpdateSQL) WhereChildGroupIDIn(vs ...int64) groupUpdateSQL {
 }
 
 func (q groupUpdateSQL) SetCreatedAt(v time.Time) groupUpdateSQL {
-	q.setMap["`created_at`"] = v
+	q.setMap = q.setMap.With("`created_at`", v)
 	return q
 }
 
@@ -651,7 +651,7 @@ func (q groupUpdateSQL) WhereCreatedAtIn(vs ...time.Time) groupUpdateSQL {
 }
 
 func (q groupUpdateSQL) SetUpdatedAt(v sql.NullTime) groupUpdateSQL {
-	q.setMap["`updated_at`"] = sql.Null[time.Time]{Valid: v.Valid, V: v.Time}
+	q.setMap = q.setMap.With("`updated_at`", sql.Null[time.Time]{Valid: v.Valid, V: v.Time})
 	return q
 }
 
@@ -732,47 +732,47 @@ func (q groupSQL) Insert() groupInsertSQL {
 }
 
 func (q groupInsertSQL) ValueID(v GroupID) groupInsertSQL {
-	q.setMap["`id`"] = uint64(v)
+	q.setMap = q.setMap.With("`id`", uint64(v))
 	return q
 }
 
 func (q groupInsertSQL) ValueName(v string) groupInsertSQL {
-	q.setMap["`name`"] = v
+	q.setMap = q.setMap.With("`name`", v)
 	return q
 }
 
 func (q groupInsertSQL) ValueLeaderUserID(v UserId) groupInsertSQL {
-	q.setMap["`leader_user_id`"] = uint64(v)
+	q.setMap = q.setMap.With("`leader_user_id`", uint64(v))
 	return q
 }
 
 func (q groupInsertSQL) ValueSubLeaderUserID(v int64) groupInsertSQL {
-	q.setMap["`sub_leader_user_id`"] = v
+	q.setMap = q.setMap.With("`sub_leader_user_id`", v)
 	return q
 }
 
 func (q groupInsertSQL) ValueSubLeaderUserIDIsNull() groupInsertSQL {
-	q.setMap["`sub_leader_user_id`"] = sql.Null[int64]{Valid: false}
+	q.setMap = q.setMap.With("`sub_leader_user_id`", sql.Null[int64]{Valid: false})
 	return q
 }
 
 func (q groupInsertSQL) ValueChildGroupID(v int64) groupInsertSQL {
-	q.setMap["`child_group_id`"] = v
+	q.setMap = q.setMap.With("`child_group_id`", v)
 	return q
 }
 
 func (q groupInsertSQL) ValueChildGroupIDIsNull() groupInsertSQL {
-	q.setMap["`child_group_id`"] = sql.Null[int64]{Valid: false}
+	q.setMap = q.setMap.With("`child_group_id`", sql.Null[int64]{Valid: false})
 	return q
 }
 
 func (q groupInsertSQL) ValueCreatedAt(v time.Time) groupInsertSQL {
-	q.setMap["`created_at`"] = v
+	q.setMap = q.setMap.With("`created_at`", v)
 	return q
 }
 
 func (q groupInsertSQL) ValueUpdatedAt(v sql.NullTime) groupInsertSQL {
-	q.setMap["`updated_at`"] = sql.Null[time.Time]{Valid: v.Valid, V: v.Time}
+	q.setMap = q.setMap.With("`updated_at`", sql.Null[time.Time]{Valid: v.Valid, V: v.Time})
 	return q
 }
 
@@ -881,8 +881,8 @@ func (q *groupBulkInsertSQL) groupInsertSQLToSql() (string, []any, error) {
 		}
 	}
 
-	sms := make(sqlla.SetMaps, 0, len(q.insertSQLs))
-	for _, iq := range q.insertSQLs {
+	sms := make(sqlla.SetMaps, 0, len(iqs))
+	for _, iq := range iqs {
 		sms = append(sms, iq.setMap)
 	}
 
@@ -922,117 +922,117 @@ func (q groupInsertSQL) OnDuplicateKeyUpdate() groupInsertOnDuplicateKeyUpdateSQ
 }
 
 func (q groupInsertOnDuplicateKeyUpdateSQL) ValueOnUpdateID(v GroupID) groupInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`id`"] = uint64(v)
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`id`", uint64(v))
 	return q
 }
 
 func (q groupInsertOnDuplicateKeyUpdateSQL) RawValueOnUpdateID(v sqlla.SetMapRawValue) groupInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`id`"] = v
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`id`", v)
 	return q
 }
 
 func (q groupInsertOnDuplicateKeyUpdateSQL) SameOnUpdateID() groupInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`id`"] = sqlla.SetMapRawValue("VALUES(" + "`id`" + ")")
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`id`", sqlla.SetMapRawValue("VALUES("+"`id`"+")"))
 	return q
 }
 
 func (q groupInsertOnDuplicateKeyUpdateSQL) ValueOnUpdateName(v string) groupInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`name`"] = v
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`name`", v)
 	return q
 }
 
 func (q groupInsertOnDuplicateKeyUpdateSQL) RawValueOnUpdateName(v sqlla.SetMapRawValue) groupInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`name`"] = v
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`name`", v)
 	return q
 }
 
 func (q groupInsertOnDuplicateKeyUpdateSQL) SameOnUpdateName() groupInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`name`"] = sqlla.SetMapRawValue("VALUES(" + "`name`" + ")")
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`name`", sqlla.SetMapRawValue("VALUES("+"`name`"+")"))
 	return q
 }
 
 func (q groupInsertOnDuplicateKeyUpdateSQL) ValueOnUpdateLeaderUserID(v UserId) groupInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`leader_user_id`"] = uint64(v)
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`leader_user_id`", uint64(v))
 	return q
 }
 
 func (q groupInsertOnDuplicateKeyUpdateSQL) RawValueOnUpdateLeaderUserID(v sqlla.SetMapRawValue) groupInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`leader_user_id`"] = v
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`leader_user_id`", v)
 	return q
 }
 
 func (q groupInsertOnDuplicateKeyUpdateSQL) SameOnUpdateLeaderUserID() groupInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`leader_user_id`"] = sqlla.SetMapRawValue("VALUES(" + "`leader_user_id`" + ")")
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`leader_user_id`", sqlla.SetMapRawValue("VALUES("+"`leader_user_id`"+")"))
 	return q
 }
 
 func (q groupInsertOnDuplicateKeyUpdateSQL) ValueOnUpdateSubLeaderUserID(v int64) groupInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`sub_leader_user_id`"] = v
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`sub_leader_user_id`", v)
 	return q
 }
 
 func (q groupInsertOnDuplicateKeyUpdateSQL) ValueOnUpdateSubLeaderUserIDToNull() groupInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`sub_leader_user_id`"] = sql.Null[int64]{Valid: false}
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`sub_leader_user_id`", sql.Null[int64]{Valid: false})
 	return q
 }
 
 func (q groupInsertOnDuplicateKeyUpdateSQL) RawValueOnUpdateSubLeaderUserID(v sqlla.SetMapRawValue) groupInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`sub_leader_user_id`"] = v
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`sub_leader_user_id`", v)
 	return q
 }
 
 func (q groupInsertOnDuplicateKeyUpdateSQL) SameOnUpdateSubLeaderUserID() groupInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`sub_leader_user_id`"] = sqlla.SetMapRawValue("VALUES(" + "`sub_leader_user_id`" + ")")
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`sub_leader_user_id`", sqlla.SetMapRawValue("VALUES("+"`sub_leader_user_id`"+")"))
 	return q
 }
 
 func (q groupInsertOnDuplicateKeyUpdateSQL) ValueOnUpdateChildGroupID(v int64) groupInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`child_group_id`"] = v
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`child_group_id`", v)
 	return q
 }
 
 func (q groupInsertOnDuplicateKeyUpdateSQL) ValueOnUpdateChildGroupIDToNull() groupInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`child_group_id`"] = sql.Null[int64]{Valid: false}
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`child_group_id`", sql.Null[int64]{Valid: false})
 	return q
 }
 
 func (q groupInsertOnDuplicateKeyUpdateSQL) RawValueOnUpdateChildGroupID(v sqlla.SetMapRawValue) groupInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`child_group_id`"] = v
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`child_group_id`", v)
 	return q
 }
 
 func (q groupInsertOnDuplicateKeyUpdateSQL) SameOnUpdateChildGroupID() groupInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`child_group_id`"] = sqlla.SetMapRawValue("VALUES(" + "`child_group_id`" + ")")
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`child_group_id`", sqlla.SetMapRawValue("VALUES("+"`child_group_id`"+")"))
 	return q
 }
 
 func (q groupInsertOnDuplicateKeyUpdateSQL) ValueOnUpdateCreatedAt(v time.Time) groupInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`created_at`"] = v
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`created_at`", v)
 	return q
 }
 
 func (q groupInsertOnDuplicateKeyUpdateSQL) RawValueOnUpdateCreatedAt(v sqlla.SetMapRawValue) groupInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`created_at`"] = v
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`created_at`", v)
 	return q
 }
 
 func (q groupInsertOnDuplicateKeyUpdateSQL) SameOnUpdateCreatedAt() groupInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`created_at`"] = sqlla.SetMapRawValue("VALUES(" + "`created_at`" + ")")
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`created_at`", sqlla.SetMapRawValue("VALUES("+"`created_at`"+")"))
 	return q
 }
 
 func (q groupInsertOnDuplicateKeyUpdateSQL) ValueOnUpdateUpdatedAt(v sql.NullTime) groupInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`updated_at`"] = sql.Null[time.Time]{Valid: v.Valid, V: v.Time}
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`updated_at`", sql.Null[time.Time]{Valid: v.Valid, V: v.Time})
 	return q
 }
 
 func (q groupInsertOnDuplicateKeyUpdateSQL) RawValueOnUpdateUpdatedAt(v sqlla.SetMapRawValue) groupInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`updated_at`"] = v
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`updated_at`", v)
 	return q
 }
 
 func (q groupInsertOnDuplicateKeyUpdateSQL) SameOnUpdateUpdatedAt() groupInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`updated_at`"] = sqlla.SetMapRawValue("VALUES(" + "`updated_at`" + ")")
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`updated_at`", sqlla.SetMapRawValue("VALUES("+"`updated_at`"+")"))
 	return q
 }
 
