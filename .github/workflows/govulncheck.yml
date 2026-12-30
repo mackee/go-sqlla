@@ -16,7 +16,6 @@ jobs:
       issues: write
     steps:
       - uses: mackee/workflows/govulncheck@v0.1.1
-        # Enable once v3.0.0 is the latest release. Archives before v3 have another layout.
-        # with:
-        #   release-asset: '*_linux_amd64.tar.gz'
-        #   binary: sqlla
+        with:
+          release-asset: '*_linux_amd64.tar.gz'
+          binary: sqlla
