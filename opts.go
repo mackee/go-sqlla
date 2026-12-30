@@ -1,6 +1,9 @@
 package sqlla
 
-import "strconv"
+import (
+	"strconv"
+	"strings"
+)
 
 const (
 	Asc  OrderSimple = "ASC"
@@ -15,6 +18,46 @@ type OrderWithColumn interface {
 	OrderExpr() string
 	OrderExprPg(offset int) (string, int)
 	Values() []any
+}
+
+// Orders is a list of ORDER BY terms. Earlier terms take precedence.
+type Orders []OrderWithColumn
+
+// Append returns a new list with order added as the last term. The receiver is
+// left untouched, so queries derived from the same base do not affect each other.
+func (o Orders) Append(order OrderWithColumn) Orders {
+	orders := make(Orders, len(o), len(o)+1)
+	copy(orders, o)
+	return append(orders, order)
+}
+
+// OrderExpr returns the comma separated terms with placeholders for MySQL/SQLite.
+func (o Orders) OrderExpr() string {
+	exprs := make([]string, 0, len(o))
+	for _, order := range o {
+		exprs = append(exprs, order.OrderExpr())
+	}
+	return strings.Join(exprs, ", ")
+}
+
+// OrderExprPg returns the comma separated terms with numbered placeholders for PostgreSQL.
+func (o Orders) OrderExprPg(offset int) (string, int) {
+	exprs := make([]string, 0, len(o))
+	for _, order := range o {
+		var expr string
+		expr, offset = order.OrderExprPg(offset)
+		exprs = append(exprs, expr)
+	}
+	return strings.Join(exprs, ", "), offset
+}
+
+// Values returns the placeholder values of all terms in order.
+func (o Orders) Values() []any {
+	var vs []any
+	for _, order := range o {
+		vs = append(vs, order.Values()...)
+	}
+	return vs
 }
 
 type OrderSimple string

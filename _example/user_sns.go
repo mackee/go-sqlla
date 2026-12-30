@@ -2,7 +2,7 @@ package example
 
 import "time"
 
-//go:generate go run github.com/mackee/go-sqlla/v2/cmd/sqlla
+//go:generate go tool sqlla
 
 // +table: user_sns
 //

@@ -11,7 +11,7 @@ import (
 	"github.com/google/go-cmp/cmp"
 	"github.com/google/go-cmp/cmp/cmpopts"
 	"github.com/mackee/go-sqlla/_example/postgresql"
-	"github.com/mackee/go-sqlla/v2"
+	"github.com/mackee/go-sqlla/v3"
 	"github.com/pgvector/pgvector-go"
 )
 
@@ -411,6 +411,16 @@ func testCases() []testCaseWithToQueryTestCase {
 				Limit(10),
 			expected: `SELECT "id", "name", "embedding", "created_at", "updated_at" FROM "accounts" WHERE "id" = $1 ORDER BY "embedding" <=> $2 DESC LIMIT 10;`,
 			vs:       []any{int64(42), sampleVector},
+		},
+		selectQueryTestCase[postgresql.Account]{
+			name: "select order by multiple columns with placeholders",
+			query: postgresql.NewAccountSQL().Select().
+				ID(42).
+				OrderByEmbedding(sqlla.NewOrderWithOperator(sqlla.OpPgvectorCosine, sampleVector, sqlla.Asc)).
+				OrderByName(sqlla.Desc).
+				OrderByEmbedding(sqlla.NewOrderWithOperator(sqlla.OpPgvectorL2, sampleVector, sqlla.Asc)),
+			expected: `SELECT "id", "name", "embedding", "created_at", "updated_at" FROM "accounts" WHERE "id" = $1 ORDER BY "embedding" <=> $2 ASC, "name" DESC, "embedding" <-> $3 ASC;`,
+			vs:       []any{int64(42), sampleVector, sampleVector},
 		},
 		insertQueryTestCase[postgresql.Account]{
 			name: "insert",

@@ -3,6 +3,7 @@ package sqlla
 import (
 	"fmt"
 	"go/ast"
+	"maps"
 	"sort"
 	"strconv"
 	"strings"
@@ -104,6 +105,14 @@ func (c Column) FieldName() string {
 
 type Where []Expr
 
+// Append returns a new list with expr added as the last condition. The receiver
+// is left untouched, so queries derived from the same base do not affect each other.
+func (wh Where) Append(expr Expr) Where {
+	wheres := make(Where, len(wh), len(wh)+1)
+	copy(wheres, wh)
+	return append(wheres, expr)
+}
+
 func (wh Where) ToSql() (string, []any, error) {
 	if len(wh) == 0 {
 		return "", nil, nil
@@ -153,6 +162,15 @@ func (wh Where) ToSqlPg(offset int) (string, int, []any, error) {
 type SetMapRawValue string
 
 type SetMap map[string]any
+
+// With returns a new map in which column is set to value. The receiver is left
+// untouched, so queries derived from the same base do not affect each other.
+func (sm SetMap) With(column string, value any) SetMap {
+	m := make(SetMap, len(sm)+1)
+	maps.Copy(m, sm)
+	m[column] = value
+	return m
+}
 
 func (sm SetMap) NewIterator() *SetMapIterator {
 	keys := make(sort.StringSlice, 0, len(sm))

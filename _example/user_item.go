@@ -4,7 +4,7 @@ import (
 	"database/sql"
 )
 
-//go:generate go run github.com/mackee/go-sqlla/v2/cmd/sqlla
+//go:generate go tool sqlla
 
 // +table: user_item
 type UserItem struct {

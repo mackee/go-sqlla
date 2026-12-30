@@ -8,8 +8,8 @@ import (
 	"github.com/mackee/go-genddl/index"
 )
 
-//go:generate go run github.com/mackee/go-sqlla/v2/cmd/sqlla
-//go:generate go run github.com/mackee/go-genddl/cmd/genddl -outpath=./sqlite3.sql -driver=sqlite3
+//go:generate go tool sqlla
+//go:generate go tool genddl -outpath=./sqlite3.sql -driver=sqlite3
 
 type UserId uint64
 

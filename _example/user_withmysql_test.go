@@ -15,13 +15,13 @@ import (
 	"time"
 
 	"github.com/go-sql-driver/mysql"
-	"github.com/mackee/go-sqlla/v2"
+	"github.com/mackee/go-sqlla/v3"
 	"github.com/ory/dockertest/v3"
 )
 
 var db *sql.DB
 
-//go:generate go run github.com/mackee/go-genddl/cmd/genddl -outpath=./mysql.sql -driver=mysql
+//go:generate go tool genddl -outpath=./mysql.sql -driver=mysql
 
 func TestMain(m *testing.M) {
 	// uses a sensible default on windows (tcp/http) and linux/osx (socket)

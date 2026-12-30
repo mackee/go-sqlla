@@ -14,7 +14,7 @@ import (
 	"github.com/go-sql-driver/mysql"
 	"github.com/google/go-cmp/cmp"
 	example "github.com/mackee/go-sqlla/_example"
-	"github.com/mackee/go-sqlla/v2"
+	"github.com/mackee/go-sqlla/v3"
 	_ "github.com/mattn/go-sqlite3"
 )
 
@@ -104,6 +104,12 @@ func TestQuery(t *testing.T) {
 			name:     "select set column",
 			query:    example.NewUserSQL().Select().SetColumns("rate", "COUNT(u.id)").TableAlias("u").OrderByRate(sqlla.Desc).GroupBy("rate"),
 			expected: "SELECT `u`.`rate`, COUNT(u.id) FROM `user` AS `u` GROUP BY `u`.`rate` ORDER BY `u`.`rate` DESC;",
+			vs:       nil,
+		},
+		{
+			name:     "select order by multiple columns",
+			query:    example.NewUserSQL().Select().TableAlias("u").OrderByRate(sqlla.Desc).OrderByID(sqlla.Asc),
+			expected: "SELECT `u`.`id`, `u`.`name`, `u`.`age`, `u`.`rate`, `u`.`icon_image`, `u`.`created_at`, `u`.`updated_at` FROM `user` AS `u` ORDER BY `u`.`rate` DESC, `u`.`id` ASC;",
 			vs:       nil,
 		},
 		{
