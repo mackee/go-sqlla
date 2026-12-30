@@ -64,7 +64,7 @@ func (q userSelectSQL) Or(qs ...userSelectSQL) userSelectSQL {
 	for _, q := range qs {
 		ws = append(ws, q.where)
 	}
-	q.where = append(q.where, sqlla.ExprOr(ws))
+	q.where = q.where.Append(sqlla.ExprOr(ws))
 	return q
 }
 
@@ -101,7 +101,7 @@ func (q userSelectSQL) SetColumns(columns ...string) userSelectSQL {
 }
 
 func (q userSelectSQL) JoinClause(clause string) userSelectSQL {
-	q.joinClauses = append(q.joinClauses, clause)
+	q.joinClauses = append(q.joinClauses[:len(q.joinClauses):len(q.joinClauses)], clause)
 	return q
 }
 
@@ -132,13 +132,13 @@ func (q userSelectSQL) GroupBy(columns ...string) userSelectSQL {
 
 func (q userSelectSQL) ID(v int64, exprs ...sqlla.Operator) userSelectSQL {
 	where := sqlla.ExprValue[int64]{Value: v, Op: sqlla.Operators(exprs), Column: q.appendColumnPrefix("`id`")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userSelectSQL) IDIn(vs ...int64) userSelectSQL {
 	where := sqlla.ExprMultiValue[int64]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("`id`")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -155,13 +155,13 @@ func (q userSelectSQL) OrderByID(order sqlla.Order) userSelectSQL {
 
 func (q userSelectSQL) Name(v string, exprs ...sqlla.Operator) userSelectSQL {
 	where := sqlla.ExprValue[string]{Value: v, Op: sqlla.Operators(exprs), Column: q.appendColumnPrefix("`name`")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userSelectSQL) NameIn(vs ...string) userSelectSQL {
 	where := sqlla.ExprMultiValue[string]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("`name`")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -173,13 +173,13 @@ func (q userSelectSQL) OrderByName(order sqlla.Order) userSelectSQL {
 
 func (q userSelectSQL) Email(v string, exprs ...sqlla.Operator) userSelectSQL {
 	where := sqlla.ExprValue[string]{Value: v, Op: sqlla.Operators(exprs), Column: q.appendColumnPrefix("`email`")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userSelectSQL) EmailIn(vs ...string) userSelectSQL {
 	where := sqlla.ExprMultiValue[string]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("`email`")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -191,13 +191,13 @@ func (q userSelectSQL) OrderByEmail(order sqlla.Order) userSelectSQL {
 
 func (q userSelectSQL) Age(v int, exprs ...sqlla.Operator) userSelectSQL {
 	where := sqlla.ExprValue[int]{Value: v, Op: sqlla.Operators(exprs), Column: q.appendColumnPrefix("`age`")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userSelectSQL) AgeIn(vs ...int) userSelectSQL {
 	where := sqlla.ExprMultiValue[int]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("`age`")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -209,13 +209,13 @@ func (q userSelectSQL) OrderByAge(order sqlla.Order) userSelectSQL {
 
 func (q userSelectSQL) IsActive(v bool, exprs ...sqlla.Operator) userSelectSQL {
 	where := sqlla.ExprValue[bool]{Value: v, Op: sqlla.Operators(exprs), Column: q.appendColumnPrefix("`is_active`")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userSelectSQL) IsActiveIn(vs ...bool) userSelectSQL {
 	where := sqlla.ExprMultiValue[bool]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("`is_active`")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -227,13 +227,13 @@ func (q userSelectSQL) OrderByIsActive(order sqlla.Order) userSelectSQL {
 
 func (q userSelectSQL) CreatedAt(v time.Time, exprs ...sqlla.Operator) userSelectSQL {
 	where := sqlla.ExprValue[time.Time]{Value: v, Op: sqlla.Operators(exprs), Column: q.appendColumnPrefix("`created_at`")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userSelectSQL) CreatedAtIn(vs ...time.Time) userSelectSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("`created_at`")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -245,13 +245,13 @@ func (q userSelectSQL) OrderByCreatedAt(order sqlla.Order) userSelectSQL {
 
 func (q userSelectSQL) UpdatedAt(v time.Time, exprs ...sqlla.Operator) userSelectSQL {
 	where := sqlla.ExprValue[time.Time]{Value: v, Op: sqlla.Operators(exprs), Column: q.appendColumnPrefix("`updated_at`")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userSelectSQL) UpdatedAtIn(vs ...time.Time) userSelectSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("`updated_at`")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -465,13 +465,13 @@ func (q userUpdateSQL) SetID(v int64) userUpdateSQL {
 
 func (q userUpdateSQL) WhereID(v int64, exprs ...sqlla.Operator) userUpdateSQL {
 	where := sqlla.ExprValue[int64]{Value: v, Op: sqlla.Operators(exprs), Column: "`id`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userUpdateSQL) WhereIDIn(vs ...int64) userUpdateSQL {
 	where := sqlla.ExprMultiValue[int64]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`id`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -482,13 +482,13 @@ func (q userUpdateSQL) SetName(v string) userUpdateSQL {
 
 func (q userUpdateSQL) WhereName(v string, exprs ...sqlla.Operator) userUpdateSQL {
 	where := sqlla.ExprValue[string]{Value: v, Op: sqlla.Operators(exprs), Column: "`name`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userUpdateSQL) WhereNameIn(vs ...string) userUpdateSQL {
 	where := sqlla.ExprMultiValue[string]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`name`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -499,13 +499,13 @@ func (q userUpdateSQL) SetEmail(v string) userUpdateSQL {
 
 func (q userUpdateSQL) WhereEmail(v string, exprs ...sqlla.Operator) userUpdateSQL {
 	where := sqlla.ExprValue[string]{Value: v, Op: sqlla.Operators(exprs), Column: "`email`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userUpdateSQL) WhereEmailIn(vs ...string) userUpdateSQL {
 	where := sqlla.ExprMultiValue[string]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`email`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -516,13 +516,13 @@ func (q userUpdateSQL) SetAge(v int) userUpdateSQL {
 
 func (q userUpdateSQL) WhereAge(v int, exprs ...sqlla.Operator) userUpdateSQL {
 	where := sqlla.ExprValue[int]{Value: v, Op: sqlla.Operators(exprs), Column: "`age`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userUpdateSQL) WhereAgeIn(vs ...int) userUpdateSQL {
 	where := sqlla.ExprMultiValue[int]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`age`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -533,13 +533,13 @@ func (q userUpdateSQL) SetIsActive(v bool) userUpdateSQL {
 
 func (q userUpdateSQL) WhereIsActive(v bool, exprs ...sqlla.Operator) userUpdateSQL {
 	where := sqlla.ExprValue[bool]{Value: v, Op: sqlla.Operators(exprs), Column: "`is_active`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userUpdateSQL) WhereIsActiveIn(vs ...bool) userUpdateSQL {
 	where := sqlla.ExprMultiValue[bool]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`is_active`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -550,13 +550,13 @@ func (q userUpdateSQL) SetCreatedAt(v time.Time) userUpdateSQL {
 
 func (q userUpdateSQL) WhereCreatedAt(v time.Time, exprs ...sqlla.Operator) userUpdateSQL {
 	where := sqlla.ExprValue[time.Time]{Value: v, Op: sqlla.Operators(exprs), Column: "`created_at`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userUpdateSQL) WhereCreatedAtIn(vs ...time.Time) userUpdateSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`created_at`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -567,13 +567,13 @@ func (q userUpdateSQL) SetUpdatedAt(v time.Time) userUpdateSQL {
 
 func (q userUpdateSQL) WhereUpdatedAt(v time.Time, exprs ...sqlla.Operator) userUpdateSQL {
 	where := sqlla.ExprValue[time.Time]{Value: v, Op: sqlla.Operators(exprs), Column: "`updated_at`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userUpdateSQL) WhereUpdatedAtIn(vs ...time.Time) userUpdateSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`updated_at`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -999,85 +999,85 @@ func (q userSQL) Delete() userDeleteSQL {
 
 func (q userDeleteSQL) ID(v int64, exprs ...sqlla.Operator) userDeleteSQL {
 	where := sqlla.ExprValue[int64]{Value: v, Op: sqlla.Operators(exprs), Column: "`id`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userDeleteSQL) IDIn(vs ...int64) userDeleteSQL {
 	where := sqlla.ExprMultiValue[int64]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`id`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userDeleteSQL) Name(v string, exprs ...sqlla.Operator) userDeleteSQL {
 	where := sqlla.ExprValue[string]{Value: v, Op: sqlla.Operators(exprs), Column: "`name`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userDeleteSQL) NameIn(vs ...string) userDeleteSQL {
 	where := sqlla.ExprMultiValue[string]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`name`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userDeleteSQL) Email(v string, exprs ...sqlla.Operator) userDeleteSQL {
 	where := sqlla.ExprValue[string]{Value: v, Op: sqlla.Operators(exprs), Column: "`email`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userDeleteSQL) EmailIn(vs ...string) userDeleteSQL {
 	where := sqlla.ExprMultiValue[string]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`email`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userDeleteSQL) Age(v int, exprs ...sqlla.Operator) userDeleteSQL {
 	where := sqlla.ExprValue[int]{Value: v, Op: sqlla.Operators(exprs), Column: "`age`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userDeleteSQL) AgeIn(vs ...int) userDeleteSQL {
 	where := sqlla.ExprMultiValue[int]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`age`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userDeleteSQL) IsActive(v bool, exprs ...sqlla.Operator) userDeleteSQL {
 	where := sqlla.ExprValue[bool]{Value: v, Op: sqlla.Operators(exprs), Column: "`is_active`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userDeleteSQL) IsActiveIn(vs ...bool) userDeleteSQL {
 	where := sqlla.ExprMultiValue[bool]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`is_active`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userDeleteSQL) CreatedAt(v time.Time, exprs ...sqlla.Operator) userDeleteSQL {
 	where := sqlla.ExprValue[time.Time]{Value: v, Op: sqlla.Operators(exprs), Column: "`created_at`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userDeleteSQL) CreatedAtIn(vs ...time.Time) userDeleteSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`created_at`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userDeleteSQL) UpdatedAt(v time.Time, exprs ...sqlla.Operator) userDeleteSQL {
 	where := sqlla.ExprValue[time.Time]{Value: v, Op: sqlla.Operators(exprs), Column: "`updated_at`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userDeleteSQL) UpdatedAtIn(vs ...time.Time) userDeleteSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`updated_at`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
