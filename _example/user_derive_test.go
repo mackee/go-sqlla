@@ -68,4 +68,56 @@ func TestDerivedQueriesDoNotShareState(t *testing.T) {
 			t.Error("query is not matched:", diff)
 		}
 	})
+	checkValue := func(t *testing.T, query toSqler, index int, expected any) {
+		t.Helper()
+		_, vs, err := query.ToSql()
+		if err != nil {
+			t.Fatal("unexpected error:", err)
+		}
+		if diff := cmp.Diff(expected, vs[index]); diff != "" {
+			t.Error("value is not matched:", diff)
+		}
+	}
+	t.Run("set", func(t *testing.T) {
+		base := example.NewUserSQL().Update().SetName("a").WhereID(1)
+		x, y := base.SetName("X"), base.SetName("Y")
+		checkValue(t, x, 0, "X")
+		checkValue(t, y, 0, "Y")
+		checkValue(t, base, 0, "a")
+	})
+	t.Run("insert value", func(t *testing.T) {
+		// The first value is created_at, set by the hook.
+		base := example.NewUserSQL().Insert().ValueName("a")
+		x, y := base.ValueName("X"), base.ValueName("Y")
+		checkValue(t, x, 1, "X")
+		checkValue(t, y, 1, "Y")
+		checkValue(t, base, 1, "a")
+	})
+	t.Run("value on update", func(t *testing.T) {
+		base := example.NewUserSQL().Insert().ValueName("a").OnDuplicateKeyUpdate().ValueOnUpdateName("a")
+		x, y := base.ValueOnUpdateName("X"), base.ValueOnUpdateName("Y")
+		checkValue(t, x, 2, "X")
+		checkValue(t, y, 2, "Y")
+		checkValue(t, base, 2, "a")
+	})
+}
+
+// The values set by DefaultInsertHook must reach the query of a bulk insert,
+// without changing the queries given to Append.
+func TestBulkInsertAppliesDefaultInsertHook(t *testing.T) {
+	bulk := example.NewUserSQL().BulkInsert()
+	bulk.Append(
+		example.NewUserSQL().Insert().ValueName("a"),
+		example.NewUserSQL().Insert().ValueName("b"),
+	)
+	query, vs, err := bulk.ToSql()
+	if err != nil {
+		t.Fatal("unexpected error:", err)
+	}
+	if diff := cmp.Diff("INSERT INTO `user` (`created_at`,`name`) VALUES (?,?),(?,?);", query); diff != "" {
+		t.Error("query is not matched:", diff)
+	}
+	if len(vs) != 4 {
+		t.Error("unexpected number of values:", vs)
+	}
 }

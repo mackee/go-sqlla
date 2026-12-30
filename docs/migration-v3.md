@@ -27,7 +27,7 @@ This guide covers the changes from v2.15.0. If you use a v2.99.0 release candida
    go mod tidy
    ```
 
-6. Look for queries that call `OrderBy` more than once. See below.
+6. Look for queries that call `OrderBy` more than once, and for `Set...` or `Value...` calls whose return value is not used. See below.
 
 The generated methods keep their names, and the `//+table:` annotation still works.
 
@@ -45,17 +45,25 @@ q := NewUserSQL().Select().OrderByName(sqlla.Asc).OrderByID(sqlla.Desc)
 
 If you relied on replacing a default order, set the order only once the final one is known.
 
-### Derived queries keep their own conditions
+### Queries are independent of the query they are derived from
 
-In v2, queries derived from the same base could overwrite each other's `WHERE` values and `JoinClause` clauses. In v3 they are independent:
+In v2, queries derived from the same base could overwrite each other's `WHERE` values, `JoinClause` clauses and `Set...`/`Value...` values. In v3 every method returns an independent query and leaves the one it is called on unchanged:
 
 ```go
-base := NewUserSQL().Select().ID(1).Name("a").Rate(3)
-x := base.Name("X")
-y := base.Name("Y") // v2: x also searched for "Y"
+base := NewUserSQL().Update().WhereID(1)
+x := base.SetName("X")
+y := base.SetName("Y") // v2: x also wrote "Y"
 ```
 
-This does not cover the values given to `Set...` and `Value...`: those still change the query they are called on. Start from a new `Update()` or `Insert()` for each statement.
+**Always use the return value.** In v2, `Set...`, `Value...`, `ValueOnUpdate...`, `RawValueOnUpdate...` and `SameOnUpdate...` also worked without it. In v3 such a call has no effect, and the compiler does not report it:
+
+```go
+q := NewUserSQL().Update().WhereID(1)
+q.SetName("X")     // v3: no effect
+q = q.SetName("X") // correct
+```
+
+Check your default hooks (`DefaultInsertHook` and so on) for this too. `BulkInsert().Append(...)` still changes the bulk insert itself.
 
 ### `sqlla.Order` is an interface
 
@@ -91,7 +99,7 @@ The steps above apply. Compared with v2.99.0-rc5, the changes are:
 
 - the import path and the minimum Go version
 - `OrderBy` calls add up
-- derived queries keep their own conditions
+- queries are independent of the query they are derived from
 - unresolved field types are errors
 - the `sqlla init` command
 

@@ -440,7 +440,7 @@ func (q userItemSQL) Update() userItemUpdateSQL {
 }
 
 func (q userItemUpdateSQL) SetID(v uint64) userItemUpdateSQL {
-	q.setMap["`id`"] = v
+	q.setMap = q.setMap.With("`id`", v)
 	return q
 }
 
@@ -457,7 +457,7 @@ func (q userItemUpdateSQL) WhereIDIn(vs ...uint64) userItemUpdateSQL {
 }
 
 func (q userItemUpdateSQL) SetUserID(v uint64) userItemUpdateSQL {
-	q.setMap["`user_id`"] = v
+	q.setMap = q.setMap.With("`user_id`", v)
 	return q
 }
 
@@ -474,7 +474,7 @@ func (q userItemUpdateSQL) WhereUserIDIn(vs ...uint64) userItemUpdateSQL {
 }
 
 func (q userItemUpdateSQL) SetItemID(v string) userItemUpdateSQL {
-	q.setMap["`item_id`"] = v
+	q.setMap = q.setMap.With("`item_id`", v)
 	return q
 }
 
@@ -491,7 +491,7 @@ func (q userItemUpdateSQL) WhereItemIDIn(vs ...string) userItemUpdateSQL {
 }
 
 func (q userItemUpdateSQL) SetIsUsed(v bool) userItemUpdateSQL {
-	q.setMap["`is_used`"] = v
+	q.setMap = q.setMap.With("`is_used`", v)
 	return q
 }
 
@@ -508,7 +508,7 @@ func (q userItemUpdateSQL) WhereIsUsedIn(vs ...bool) userItemUpdateSQL {
 }
 
 func (q userItemUpdateSQL) SetHasExtension(v sql.NullBool) userItemUpdateSQL {
-	q.setMap["`has_extension`"] = sql.Null[bool]{Valid: v.Valid, V: v.Bool}
+	q.setMap = q.setMap.With("`has_extension`", sql.Null[bool]{Valid: v.Valid, V: v.Bool})
 	return q
 }
 
@@ -525,7 +525,7 @@ func (q userItemUpdateSQL) WhereHasExtensionIn(vs ...sql.NullBool) userItemUpdat
 }
 
 func (q userItemUpdateSQL) SetUsedAt(v sql.NullTime) userItemUpdateSQL {
-	q.setMap["`used_at`"] = sql.Null[time.Time]{Valid: v.Valid, V: v.Time}
+	q.setMap = q.setMap.With("`used_at`", sql.Null[time.Time]{Valid: v.Valid, V: v.Time})
 	return q
 }
 
@@ -606,32 +606,32 @@ func (q userItemSQL) Insert() userItemInsertSQL {
 }
 
 func (q userItemInsertSQL) ValueID(v uint64) userItemInsertSQL {
-	q.setMap["`id`"] = v
+	q.setMap = q.setMap.With("`id`", v)
 	return q
 }
 
 func (q userItemInsertSQL) ValueUserID(v uint64) userItemInsertSQL {
-	q.setMap["`user_id`"] = v
+	q.setMap = q.setMap.With("`user_id`", v)
 	return q
 }
 
 func (q userItemInsertSQL) ValueItemID(v string) userItemInsertSQL {
-	q.setMap["`item_id`"] = v
+	q.setMap = q.setMap.With("`item_id`", v)
 	return q
 }
 
 func (q userItemInsertSQL) ValueIsUsed(v bool) userItemInsertSQL {
-	q.setMap["`is_used`"] = v
+	q.setMap = q.setMap.With("`is_used`", v)
 	return q
 }
 
 func (q userItemInsertSQL) ValueHasExtension(v sql.NullBool) userItemInsertSQL {
-	q.setMap["`has_extension`"] = sql.Null[bool]{Valid: v.Valid, V: v.Bool}
+	q.setMap = q.setMap.With("`has_extension`", sql.Null[bool]{Valid: v.Valid, V: v.Bool})
 	return q
 }
 
 func (q userItemInsertSQL) ValueUsedAt(v sql.NullTime) userItemInsertSQL {
-	q.setMap["`used_at`"] = sql.Null[time.Time]{Valid: v.Valid, V: v.Time}
+	q.setMap = q.setMap.With("`used_at`", sql.Null[time.Time]{Valid: v.Valid, V: v.Time})
 	return q
 }
 
@@ -740,8 +740,8 @@ func (q *userItemBulkInsertSQL) userItemInsertSQLToSql() (string, []any, error) 
 		}
 	}
 
-	sms := make(sqlla.SetMaps, 0, len(q.insertSQLs))
-	for _, iq := range q.insertSQLs {
+	sms := make(sqlla.SetMaps, 0, len(iqs))
+	for _, iq := range iqs {
 		sms = append(sms, iq.setMap)
 	}
 
@@ -781,92 +781,92 @@ func (q userItemInsertSQL) OnDuplicateKeyUpdate() userItemInsertOnDuplicateKeyUp
 }
 
 func (q userItemInsertOnDuplicateKeyUpdateSQL) ValueOnUpdateID(v uint64) userItemInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`id`"] = v
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`id`", v)
 	return q
 }
 
 func (q userItemInsertOnDuplicateKeyUpdateSQL) RawValueOnUpdateID(v sqlla.SetMapRawValue) userItemInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`id`"] = v
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`id`", v)
 	return q
 }
 
 func (q userItemInsertOnDuplicateKeyUpdateSQL) SameOnUpdateID() userItemInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`id`"] = sqlla.SetMapRawValue("VALUES(" + "`id`" + ")")
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`id`", sqlla.SetMapRawValue("VALUES("+"`id`"+")"))
 	return q
 }
 
 func (q userItemInsertOnDuplicateKeyUpdateSQL) ValueOnUpdateUserID(v uint64) userItemInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`user_id`"] = v
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`user_id`", v)
 	return q
 }
 
 func (q userItemInsertOnDuplicateKeyUpdateSQL) RawValueOnUpdateUserID(v sqlla.SetMapRawValue) userItemInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`user_id`"] = v
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`user_id`", v)
 	return q
 }
 
 func (q userItemInsertOnDuplicateKeyUpdateSQL) SameOnUpdateUserID() userItemInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`user_id`"] = sqlla.SetMapRawValue("VALUES(" + "`user_id`" + ")")
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`user_id`", sqlla.SetMapRawValue("VALUES("+"`user_id`"+")"))
 	return q
 }
 
 func (q userItemInsertOnDuplicateKeyUpdateSQL) ValueOnUpdateItemID(v string) userItemInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`item_id`"] = v
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`item_id`", v)
 	return q
 }
 
 func (q userItemInsertOnDuplicateKeyUpdateSQL) RawValueOnUpdateItemID(v sqlla.SetMapRawValue) userItemInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`item_id`"] = v
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`item_id`", v)
 	return q
 }
 
 func (q userItemInsertOnDuplicateKeyUpdateSQL) SameOnUpdateItemID() userItemInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`item_id`"] = sqlla.SetMapRawValue("VALUES(" + "`item_id`" + ")")
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`item_id`", sqlla.SetMapRawValue("VALUES("+"`item_id`"+")"))
 	return q
 }
 
 func (q userItemInsertOnDuplicateKeyUpdateSQL) ValueOnUpdateIsUsed(v bool) userItemInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`is_used`"] = v
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`is_used`", v)
 	return q
 }
 
 func (q userItemInsertOnDuplicateKeyUpdateSQL) RawValueOnUpdateIsUsed(v sqlla.SetMapRawValue) userItemInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`is_used`"] = v
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`is_used`", v)
 	return q
 }
 
 func (q userItemInsertOnDuplicateKeyUpdateSQL) SameOnUpdateIsUsed() userItemInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`is_used`"] = sqlla.SetMapRawValue("VALUES(" + "`is_used`" + ")")
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`is_used`", sqlla.SetMapRawValue("VALUES("+"`is_used`"+")"))
 	return q
 }
 
 func (q userItemInsertOnDuplicateKeyUpdateSQL) ValueOnUpdateHasExtension(v sql.NullBool) userItemInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`has_extension`"] = sql.Null[bool]{Valid: v.Valid, V: v.Bool}
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`has_extension`", sql.Null[bool]{Valid: v.Valid, V: v.Bool})
 	return q
 }
 
 func (q userItemInsertOnDuplicateKeyUpdateSQL) RawValueOnUpdateHasExtension(v sqlla.SetMapRawValue) userItemInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`has_extension`"] = v
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`has_extension`", v)
 	return q
 }
 
 func (q userItemInsertOnDuplicateKeyUpdateSQL) SameOnUpdateHasExtension() userItemInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`has_extension`"] = sqlla.SetMapRawValue("VALUES(" + "`has_extension`" + ")")
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`has_extension`", sqlla.SetMapRawValue("VALUES("+"`has_extension`"+")"))
 	return q
 }
 
 func (q userItemInsertOnDuplicateKeyUpdateSQL) ValueOnUpdateUsedAt(v sql.NullTime) userItemInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`used_at`"] = sql.Null[time.Time]{Valid: v.Valid, V: v.Time}
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`used_at`", sql.Null[time.Time]{Valid: v.Valid, V: v.Time})
 	return q
 }
 
 func (q userItemInsertOnDuplicateKeyUpdateSQL) RawValueOnUpdateUsedAt(v sqlla.SetMapRawValue) userItemInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`used_at`"] = v
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`used_at`", v)
 	return q
 }
 
 func (q userItemInsertOnDuplicateKeyUpdateSQL) SameOnUpdateUsedAt() userItemInsertOnDuplicateKeyUpdateSQL {
-	q.onDuplicateKeyUpdateMap["`used_at`"] = sqlla.SetMapRawValue("VALUES(" + "`used_at`" + ")")
+	q.onDuplicateKeyUpdateMap = q.onDuplicateKeyUpdateMap.With("`used_at`", sqlla.SetMapRawValue("VALUES("+"`used_at`"+")"))
 	return q
 }
 

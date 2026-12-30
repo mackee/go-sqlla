@@ -492,7 +492,7 @@ func (q groupSQL) Update() groupUpdateSQL {
 }
 
 func (q groupUpdateSQL) SetID(v GroupID) groupUpdateSQL {
-	q.setMap["\"id\""] = int64(v)
+	q.setMap = q.setMap.With("\"id\"", int64(v))
 	return q
 }
 
@@ -513,7 +513,7 @@ func (q groupUpdateSQL) WhereIDIn(vs ...GroupID) groupUpdateSQL {
 }
 
 func (q groupUpdateSQL) SetName(v string) groupUpdateSQL {
-	q.setMap["\"name\""] = v
+	q.setMap = q.setMap.With("\"name\"", v)
 	return q
 }
 
@@ -530,7 +530,7 @@ func (q groupUpdateSQL) WhereNameIn(vs ...string) groupUpdateSQL {
 }
 
 func (q groupUpdateSQL) SetLeaderAccountID(v AccountID) groupUpdateSQL {
-	q.setMap["\"leader_account_id\""] = int64(v)
+	q.setMap = q.setMap.With("\"leader_account_id\"", int64(v))
 	return q
 }
 
@@ -551,12 +551,12 @@ func (q groupUpdateSQL) WhereLeaderAccountIDIn(vs ...AccountID) groupUpdateSQL {
 }
 
 func (q groupUpdateSQL) SetSubLeaderAccountID(v AccountID) groupUpdateSQL {
-	q.setMap["\"sub_leader_account_id\""] = int64(v)
+	q.setMap = q.setMap.With("\"sub_leader_account_id\"", int64(v))
 	return q
 }
 
 func (q groupUpdateSQL) SetSubLeaderAccountIDToNull() groupUpdateSQL {
-	q.setMap["\"sub_leader_account_id\""] = sql.Null[int64]{Valid: false}
+	q.setMap = q.setMap.With("\"sub_leader_account_id\"", sql.Null[int64]{Valid: false})
 	return q
 }
 
@@ -589,12 +589,12 @@ func (q groupUpdateSQL) WhereSubLeaderAccountIDIn(vs ...AccountID) groupUpdateSQ
 }
 
 func (q groupUpdateSQL) SetChildGroupID(v GroupID) groupUpdateSQL {
-	q.setMap["\"child_group_id\""] = int64(v)
+	q.setMap = q.setMap.With("\"child_group_id\"", int64(v))
 	return q
 }
 
 func (q groupUpdateSQL) SetChildGroupIDToNull() groupUpdateSQL {
-	q.setMap["\"child_group_id\""] = sql.Null[int64]{Valid: false}
+	q.setMap = q.setMap.With("\"child_group_id\"", sql.Null[int64]{Valid: false})
 	return q
 }
 
@@ -627,7 +627,7 @@ func (q groupUpdateSQL) WhereChildGroupIDIn(vs ...GroupID) groupUpdateSQL {
 }
 
 func (q groupUpdateSQL) SetCreatedAt(v time.Time) groupUpdateSQL {
-	q.setMap["\"created_at\""] = v
+	q.setMap = q.setMap.With("\"created_at\"", v)
 	return q
 }
 
@@ -644,7 +644,7 @@ func (q groupUpdateSQL) WhereCreatedAtIn(vs ...time.Time) groupUpdateSQL {
 }
 
 func (q groupUpdateSQL) SetUpdatedAt(v time.Time) groupUpdateSQL {
-	q.setMap["\"updated_at\""] = v
+	q.setMap = q.setMap.With("\"updated_at\"", v)
 	return q
 }
 
@@ -744,47 +744,47 @@ func (q groupSQL) Insert() groupInsertSQL {
 }
 
 func (q groupInsertSQL) ValueID(v GroupID) groupInsertSQL {
-	q.setMap["\"id\""] = int64(v)
+	q.setMap = q.setMap.With("\"id\"", int64(v))
 	return q
 }
 
 func (q groupInsertSQL) ValueName(v string) groupInsertSQL {
-	q.setMap["\"name\""] = v
+	q.setMap = q.setMap.With("\"name\"", v)
 	return q
 }
 
 func (q groupInsertSQL) ValueLeaderAccountID(v AccountID) groupInsertSQL {
-	q.setMap["\"leader_account_id\""] = int64(v)
+	q.setMap = q.setMap.With("\"leader_account_id\"", int64(v))
 	return q
 }
 
 func (q groupInsertSQL) ValueSubLeaderAccountID(v AccountID) groupInsertSQL {
-	q.setMap["\"sub_leader_account_id\""] = int64(v)
+	q.setMap = q.setMap.With("\"sub_leader_account_id\"", int64(v))
 	return q
 }
 
 func (q groupInsertSQL) ValueSubLeaderAccountIDIsNull() groupInsertSQL {
-	q.setMap["\"sub_leader_account_id\""] = sql.Null[int64]{Valid: false}
+	q.setMap = q.setMap.With("\"sub_leader_account_id\"", sql.Null[int64]{Valid: false})
 	return q
 }
 
 func (q groupInsertSQL) ValueChildGroupID(v GroupID) groupInsertSQL {
-	q.setMap["\"child_group_id\""] = int64(v)
+	q.setMap = q.setMap.With("\"child_group_id\"", int64(v))
 	return q
 }
 
 func (q groupInsertSQL) ValueChildGroupIDIsNull() groupInsertSQL {
-	q.setMap["\"child_group_id\""] = sql.Null[int64]{Valid: false}
+	q.setMap = q.setMap.With("\"child_group_id\"", sql.Null[int64]{Valid: false})
 	return q
 }
 
 func (q groupInsertSQL) ValueCreatedAt(v time.Time) groupInsertSQL {
-	q.setMap["\"created_at\""] = v
+	q.setMap = q.setMap.With("\"created_at\"", v)
 	return q
 }
 
 func (q groupInsertSQL) ValueUpdatedAt(v time.Time) groupInsertSQL {
-	q.setMap["\"updated_at\""] = v
+	q.setMap = q.setMap.With("\"updated_at\"", v)
 	return q
 }
 
@@ -900,8 +900,8 @@ func (q *groupBulkInsertSQL) groupInsertSQLToSqlPg(offset int) (string, int, []a
 		}
 	}
 
-	sms := make(sqlla.SetMaps, 0, len(q.insertSQLs))
-	for _, iq := range q.insertSQLs {
+	sms := make(sqlla.SetMaps, 0, len(iqs))
+	for _, iq := range iqs {
 		sms = append(sms, iq.setMap)
 	}
 
@@ -1031,117 +1031,117 @@ func (q groupInsertSQL) OnConflictDoUpdate(target string) groupInsertOnConflictD
 }
 
 func (q groupInsertOnConflictDoUpdateSQL) ValueOnUpdateID(v GroupID) groupInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"id\""] = int64(v)
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"id\"", int64(v))
 	return q
 }
 
 func (q groupInsertOnConflictDoUpdateSQL) RawValueOnUpdateID(v sqlla.SetMapRawValue) groupInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"id\""] = v
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"id\"", v)
 	return q
 }
 
 func (q groupInsertOnConflictDoUpdateSQL) SameOnUpdateID() groupInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"id\""] = sqlla.SetMapRawValue(`"excluded".` + "\"id\"")
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"id\"", sqlla.SetMapRawValue(`"excluded".`+"\"id\""))
 	return q
 }
 
 func (q groupInsertOnConflictDoUpdateSQL) ValueOnUpdateName(v string) groupInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"name\""] = v
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"name\"", v)
 	return q
 }
 
 func (q groupInsertOnConflictDoUpdateSQL) RawValueOnUpdateName(v sqlla.SetMapRawValue) groupInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"name\""] = v
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"name\"", v)
 	return q
 }
 
 func (q groupInsertOnConflictDoUpdateSQL) SameOnUpdateName() groupInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"name\""] = sqlla.SetMapRawValue(`"excluded".` + "\"name\"")
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"name\"", sqlla.SetMapRawValue(`"excluded".`+"\"name\""))
 	return q
 }
 
 func (q groupInsertOnConflictDoUpdateSQL) ValueOnUpdateLeaderAccountID(v AccountID) groupInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"leader_account_id\""] = int64(v)
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"leader_account_id\"", int64(v))
 	return q
 }
 
 func (q groupInsertOnConflictDoUpdateSQL) RawValueOnUpdateLeaderAccountID(v sqlla.SetMapRawValue) groupInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"leader_account_id\""] = v
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"leader_account_id\"", v)
 	return q
 }
 
 func (q groupInsertOnConflictDoUpdateSQL) SameOnUpdateLeaderAccountID() groupInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"leader_account_id\""] = sqlla.SetMapRawValue(`"excluded".` + "\"leader_account_id\"")
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"leader_account_id\"", sqlla.SetMapRawValue(`"excluded".`+"\"leader_account_id\""))
 	return q
 }
 
 func (q groupInsertOnConflictDoUpdateSQL) ValueOnUpdateSubLeaderAccountID(v AccountID) groupInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"sub_leader_account_id\""] = int64(v)
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"sub_leader_account_id\"", int64(v))
 	return q
 }
 
 func (q groupInsertOnConflictDoUpdateSQL) ValueOnUpdateSubLeaderAccountIDToNull() groupInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"sub_leader_account_id\""] = sql.Null[int64]{Valid: false}
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"sub_leader_account_id\"", sql.Null[int64]{Valid: false})
 	return q
 }
 
 func (q groupInsertOnConflictDoUpdateSQL) RawValueOnUpdateSubLeaderAccountID(v sqlla.SetMapRawValue) groupInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"sub_leader_account_id\""] = v
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"sub_leader_account_id\"", v)
 	return q
 }
 
 func (q groupInsertOnConflictDoUpdateSQL) SameOnUpdateSubLeaderAccountID() groupInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"sub_leader_account_id\""] = sqlla.SetMapRawValue(`"excluded".` + "\"sub_leader_account_id\"")
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"sub_leader_account_id\"", sqlla.SetMapRawValue(`"excluded".`+"\"sub_leader_account_id\""))
 	return q
 }
 
 func (q groupInsertOnConflictDoUpdateSQL) ValueOnUpdateChildGroupID(v GroupID) groupInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"child_group_id\""] = int64(v)
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"child_group_id\"", int64(v))
 	return q
 }
 
 func (q groupInsertOnConflictDoUpdateSQL) ValueOnUpdateChildGroupIDToNull() groupInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"child_group_id\""] = sql.Null[int64]{Valid: false}
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"child_group_id\"", sql.Null[int64]{Valid: false})
 	return q
 }
 
 func (q groupInsertOnConflictDoUpdateSQL) RawValueOnUpdateChildGroupID(v sqlla.SetMapRawValue) groupInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"child_group_id\""] = v
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"child_group_id\"", v)
 	return q
 }
 
 func (q groupInsertOnConflictDoUpdateSQL) SameOnUpdateChildGroupID() groupInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"child_group_id\""] = sqlla.SetMapRawValue(`"excluded".` + "\"child_group_id\"")
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"child_group_id\"", sqlla.SetMapRawValue(`"excluded".`+"\"child_group_id\""))
 	return q
 }
 
 func (q groupInsertOnConflictDoUpdateSQL) ValueOnUpdateCreatedAt(v time.Time) groupInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"created_at\""] = v
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"created_at\"", v)
 	return q
 }
 
 func (q groupInsertOnConflictDoUpdateSQL) RawValueOnUpdateCreatedAt(v sqlla.SetMapRawValue) groupInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"created_at\""] = v
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"created_at\"", v)
 	return q
 }
 
 func (q groupInsertOnConflictDoUpdateSQL) SameOnUpdateCreatedAt() groupInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"created_at\""] = sqlla.SetMapRawValue(`"excluded".` + "\"created_at\"")
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"created_at\"", sqlla.SetMapRawValue(`"excluded".`+"\"created_at\""))
 	return q
 }
 
 func (q groupInsertOnConflictDoUpdateSQL) ValueOnUpdateUpdatedAt(v time.Time) groupInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"updated_at\""] = v
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"updated_at\"", v)
 	return q
 }
 
 func (q groupInsertOnConflictDoUpdateSQL) RawValueOnUpdateUpdatedAt(v sqlla.SetMapRawValue) groupInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"updated_at\""] = v
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"updated_at\"", v)
 	return q
 }
 
 func (q groupInsertOnConflictDoUpdateSQL) SameOnUpdateUpdatedAt() groupInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"updated_at\""] = sqlla.SetMapRawValue(`"excluded".` + "\"updated_at\"")
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"updated_at\"", sqlla.SetMapRawValue(`"excluded".`+"\"updated_at\""))
 	return q
 }
 
@@ -1291,117 +1291,117 @@ func (q *groupBulkInsertSQL) OnConflictDoUpdate(target string) groupBulkInsertOn
 }
 
 func (q groupBulkInsertOnConflictDoUpdateSQL) ValueOnUpdateID(v GroupID) groupBulkInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"id\""] = int64(v)
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"id\"", int64(v))
 	return q
 }
 
 func (q groupBulkInsertOnConflictDoUpdateSQL) RawValueOnUpdateID(v sqlla.SetMapRawValue) groupBulkInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"id\""] = v
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"id\"", v)
 	return q
 }
 
 func (q groupBulkInsertOnConflictDoUpdateSQL) SameOnUpdateID() groupBulkInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"id\""] = sqlla.SetMapRawValue(`"excluded".` + "\"id\"")
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"id\"", sqlla.SetMapRawValue(`"excluded".`+"\"id\""))
 	return q
 }
 
 func (q groupBulkInsertOnConflictDoUpdateSQL) ValueOnUpdateName(v string) groupBulkInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"name\""] = v
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"name\"", v)
 	return q
 }
 
 func (q groupBulkInsertOnConflictDoUpdateSQL) RawValueOnUpdateName(v sqlla.SetMapRawValue) groupBulkInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"name\""] = v
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"name\"", v)
 	return q
 }
 
 func (q groupBulkInsertOnConflictDoUpdateSQL) SameOnUpdateName() groupBulkInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"name\""] = sqlla.SetMapRawValue(`"excluded".` + "\"name\"")
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"name\"", sqlla.SetMapRawValue(`"excluded".`+"\"name\""))
 	return q
 }
 
 func (q groupBulkInsertOnConflictDoUpdateSQL) ValueOnUpdateLeaderAccountID(v AccountID) groupBulkInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"leader_account_id\""] = int64(v)
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"leader_account_id\"", int64(v))
 	return q
 }
 
 func (q groupBulkInsertOnConflictDoUpdateSQL) RawValueOnUpdateLeaderAccountID(v sqlla.SetMapRawValue) groupBulkInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"leader_account_id\""] = v
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"leader_account_id\"", v)
 	return q
 }
 
 func (q groupBulkInsertOnConflictDoUpdateSQL) SameOnUpdateLeaderAccountID() groupBulkInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"leader_account_id\""] = sqlla.SetMapRawValue(`"excluded".` + "\"leader_account_id\"")
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"leader_account_id\"", sqlla.SetMapRawValue(`"excluded".`+"\"leader_account_id\""))
 	return q
 }
 
 func (q groupBulkInsertOnConflictDoUpdateSQL) ValueOnUpdateSubLeaderAccountID(v AccountID) groupBulkInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"sub_leader_account_id\""] = int64(v)
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"sub_leader_account_id\"", int64(v))
 	return q
 }
 
 func (q groupBulkInsertOnConflictDoUpdateSQL) ValueOnUpdateSubLeaderAccountIDToNull() groupBulkInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"sub_leader_account_id\""] = sql.Null[int64]{Valid: false}
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"sub_leader_account_id\"", sql.Null[int64]{Valid: false})
 	return q
 }
 
 func (q groupBulkInsertOnConflictDoUpdateSQL) RawValueOnUpdateSubLeaderAccountID(v sqlla.SetMapRawValue) groupBulkInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"sub_leader_account_id\""] = v
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"sub_leader_account_id\"", v)
 	return q
 }
 
 func (q groupBulkInsertOnConflictDoUpdateSQL) SameOnUpdateSubLeaderAccountID() groupBulkInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"sub_leader_account_id\""] = sqlla.SetMapRawValue(`"excluded".` + "\"sub_leader_account_id\"")
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"sub_leader_account_id\"", sqlla.SetMapRawValue(`"excluded".`+"\"sub_leader_account_id\""))
 	return q
 }
 
 func (q groupBulkInsertOnConflictDoUpdateSQL) ValueOnUpdateChildGroupID(v GroupID) groupBulkInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"child_group_id\""] = int64(v)
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"child_group_id\"", int64(v))
 	return q
 }
 
 func (q groupBulkInsertOnConflictDoUpdateSQL) ValueOnUpdateChildGroupIDToNull() groupBulkInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"child_group_id\""] = sql.Null[int64]{Valid: false}
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"child_group_id\"", sql.Null[int64]{Valid: false})
 	return q
 }
 
 func (q groupBulkInsertOnConflictDoUpdateSQL) RawValueOnUpdateChildGroupID(v sqlla.SetMapRawValue) groupBulkInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"child_group_id\""] = v
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"child_group_id\"", v)
 	return q
 }
 
 func (q groupBulkInsertOnConflictDoUpdateSQL) SameOnUpdateChildGroupID() groupBulkInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"child_group_id\""] = sqlla.SetMapRawValue(`"excluded".` + "\"child_group_id\"")
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"child_group_id\"", sqlla.SetMapRawValue(`"excluded".`+"\"child_group_id\""))
 	return q
 }
 
 func (q groupBulkInsertOnConflictDoUpdateSQL) ValueOnUpdateCreatedAt(v time.Time) groupBulkInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"created_at\""] = v
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"created_at\"", v)
 	return q
 }
 
 func (q groupBulkInsertOnConflictDoUpdateSQL) RawValueOnUpdateCreatedAt(v sqlla.SetMapRawValue) groupBulkInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"created_at\""] = v
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"created_at\"", v)
 	return q
 }
 
 func (q groupBulkInsertOnConflictDoUpdateSQL) SameOnUpdateCreatedAt() groupBulkInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"created_at\""] = sqlla.SetMapRawValue(`"excluded".` + "\"created_at\"")
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"created_at\"", sqlla.SetMapRawValue(`"excluded".`+"\"created_at\""))
 	return q
 }
 
 func (q groupBulkInsertOnConflictDoUpdateSQL) ValueOnUpdateUpdatedAt(v time.Time) groupBulkInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"updated_at\""] = v
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"updated_at\"", v)
 	return q
 }
 
 func (q groupBulkInsertOnConflictDoUpdateSQL) RawValueOnUpdateUpdatedAt(v sqlla.SetMapRawValue) groupBulkInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"updated_at\""] = v
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"updated_at\"", v)
 	return q
 }
 
 func (q groupBulkInsertOnConflictDoUpdateSQL) SameOnUpdateUpdatedAt() groupBulkInsertOnConflictDoUpdateSQL {
-	q.onConflictDoUpdateMap["\"updated_at\""] = sqlla.SetMapRawValue(`"excluded".` + "\"updated_at\"")
+	q.onConflictDoUpdateMap = q.onConflictDoUpdateMap.With("\"updated_at\"", sqlla.SetMapRawValue(`"excluded".`+"\"updated_at\""))
 	return q
 }
 
