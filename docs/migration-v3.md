@@ -45,6 +45,18 @@ q := NewUserSQL().Select().OrderByName(sqlla.Asc).OrderByID(sqlla.Desc)
 
 If you relied on replacing a default order, set the order only once the final one is known.
 
+### Derived queries keep their own conditions
+
+In v2, queries derived from the same base could overwrite each other's `WHERE` values and `JoinClause` clauses. In v3 they are independent:
+
+```go
+base := NewUserSQL().Select().ID(1).Name("a").Rate(3)
+x := base.Name("X")
+y := base.Name("Y") // v2: x also searched for "Y"
+```
+
+This does not cover the values given to `Set...` and `Value...`: those still change the query they are called on. Start from a new `Update()` or `Insert()` for each statement.
+
 ### `sqlla.Order` is an interface
 
 `sqlla.Asc` and `sqlla.Desc` work as before. Code that treats `sqlla.Order` as a `bool`, such as `sqlla.Order(true)` or `!order`, has to choose between the two constants.
@@ -79,6 +91,7 @@ The steps above apply. Compared with v2.99.0-rc5, the changes are:
 
 - the import path and the minimum Go version
 - `OrderBy` calls add up
+- derived queries keep their own conditions
 - unresolved field types are errors
 - the `sqlla init` command
 

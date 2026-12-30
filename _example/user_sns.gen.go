@@ -64,7 +64,7 @@ func (q userSNSSelectSQL) Or(qs ...userSNSSelectSQL) userSNSSelectSQL {
 	for _, q := range qs {
 		ws = append(ws, q.where)
 	}
-	q.where = append(q.where, sqlla.ExprOr(ws))
+	q.where = q.where.Append(sqlla.ExprOr(ws))
 	return q
 }
 
@@ -101,7 +101,7 @@ func (q userSNSSelectSQL) SetColumns(columns ...string) userSNSSelectSQL {
 }
 
 func (q userSNSSelectSQL) JoinClause(clause string) userSNSSelectSQL {
-	q.joinClauses = append(q.joinClauses, clause)
+	q.joinClauses = append(q.joinClauses[:len(q.joinClauses):len(q.joinClauses)], clause)
 	return q
 }
 
@@ -132,13 +132,13 @@ func (q userSNSSelectSQL) GroupBy(columns ...string) userSNSSelectSQL {
 
 func (q userSNSSelectSQL) ID(v uint64, exprs ...sqlla.Operator) userSNSSelectSQL {
 	where := sqlla.ExprValue[uint64]{Value: v, Op: sqlla.Operators(exprs), Column: q.appendColumnPrefix("`id`")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userSNSSelectSQL) IDIn(vs ...uint64) userSNSSelectSQL {
 	where := sqlla.ExprMultiValue[uint64]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("`id`")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -155,13 +155,13 @@ func (q userSNSSelectSQL) OrderByID(order sqlla.Order) userSNSSelectSQL {
 
 func (q userSNSSelectSQL) SNSType(v string, exprs ...sqlla.Operator) userSNSSelectSQL {
 	where := sqlla.ExprValue[string]{Value: v, Op: sqlla.Operators(exprs), Column: q.appendColumnPrefix("`sns_type`")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userSNSSelectSQL) SNSTypeIn(vs ...string) userSNSSelectSQL {
 	where := sqlla.ExprMultiValue[string]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("`sns_type`")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -173,13 +173,13 @@ func (q userSNSSelectSQL) OrderBySNSType(order sqlla.Order) userSNSSelectSQL {
 
 func (q userSNSSelectSQL) CreatedAt(v time.Time, exprs ...sqlla.Operator) userSNSSelectSQL {
 	where := sqlla.ExprValue[time.Time]{Value: v, Op: sqlla.Operators(exprs), Column: q.appendColumnPrefix("`created_at`")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userSNSSelectSQL) CreatedAtIn(vs ...time.Time) userSNSSelectSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("`created_at`")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -191,13 +191,13 @@ func (q userSNSSelectSQL) OrderByCreatedAt(order sqlla.Order) userSNSSelectSQL {
 
 func (q userSNSSelectSQL) UpdatedAt(v time.Time, exprs ...sqlla.Operator) userSNSSelectSQL {
 	where := sqlla.ExprValue[time.Time]{Value: v, Op: sqlla.Operators(exprs), Column: q.appendColumnPrefix("`updated_at`")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userSNSSelectSQL) UpdatedAtIn(vs ...time.Time) userSNSSelectSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("`updated_at`")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -408,13 +408,13 @@ func (q userSNSUpdateSQL) SetID(v uint64) userSNSUpdateSQL {
 
 func (q userSNSUpdateSQL) WhereID(v uint64, exprs ...sqlla.Operator) userSNSUpdateSQL {
 	where := sqlla.ExprValue[uint64]{Value: v, Op: sqlla.Operators(exprs), Column: "`id`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userSNSUpdateSQL) WhereIDIn(vs ...uint64) userSNSUpdateSQL {
 	where := sqlla.ExprMultiValue[uint64]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`id`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -425,13 +425,13 @@ func (q userSNSUpdateSQL) SetSNSType(v string) userSNSUpdateSQL {
 
 func (q userSNSUpdateSQL) WhereSNSType(v string, exprs ...sqlla.Operator) userSNSUpdateSQL {
 	where := sqlla.ExprValue[string]{Value: v, Op: sqlla.Operators(exprs), Column: "`sns_type`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userSNSUpdateSQL) WhereSNSTypeIn(vs ...string) userSNSUpdateSQL {
 	where := sqlla.ExprMultiValue[string]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`sns_type`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -442,13 +442,13 @@ func (q userSNSUpdateSQL) SetCreatedAt(v time.Time) userSNSUpdateSQL {
 
 func (q userSNSUpdateSQL) WhereCreatedAt(v time.Time, exprs ...sqlla.Operator) userSNSUpdateSQL {
 	where := sqlla.ExprValue[time.Time]{Value: v, Op: sqlla.Operators(exprs), Column: "`created_at`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userSNSUpdateSQL) WhereCreatedAtIn(vs ...time.Time) userSNSUpdateSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`created_at`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -459,13 +459,13 @@ func (q userSNSUpdateSQL) SetUpdatedAt(v time.Time) userSNSUpdateSQL {
 
 func (q userSNSUpdateSQL) WhereUpdatedAt(v time.Time, exprs ...sqlla.Operator) userSNSUpdateSQL {
 	where := sqlla.ExprValue[time.Time]{Value: v, Op: sqlla.Operators(exprs), Column: "`updated_at`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userSNSUpdateSQL) WhereUpdatedAtIn(vs ...time.Time) userSNSUpdateSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`updated_at`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -831,49 +831,49 @@ func (q userSNSSQL) Delete() userSNSDeleteSQL {
 
 func (q userSNSDeleteSQL) ID(v uint64, exprs ...sqlla.Operator) userSNSDeleteSQL {
 	where := sqlla.ExprValue[uint64]{Value: v, Op: sqlla.Operators(exprs), Column: "`id`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userSNSDeleteSQL) IDIn(vs ...uint64) userSNSDeleteSQL {
 	where := sqlla.ExprMultiValue[uint64]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`id`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userSNSDeleteSQL) SNSType(v string, exprs ...sqlla.Operator) userSNSDeleteSQL {
 	where := sqlla.ExprValue[string]{Value: v, Op: sqlla.Operators(exprs), Column: "`sns_type`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userSNSDeleteSQL) SNSTypeIn(vs ...string) userSNSDeleteSQL {
 	where := sqlla.ExprMultiValue[string]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`sns_type`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userSNSDeleteSQL) CreatedAt(v time.Time, exprs ...sqlla.Operator) userSNSDeleteSQL {
 	where := sqlla.ExprValue[time.Time]{Value: v, Op: sqlla.Operators(exprs), Column: "`created_at`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userSNSDeleteSQL) CreatedAtIn(vs ...time.Time) userSNSDeleteSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`created_at`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userSNSDeleteSQL) UpdatedAt(v time.Time, exprs ...sqlla.Operator) userSNSDeleteSQL {
 	where := sqlla.ExprValue[time.Time]{Value: v, Op: sqlla.Operators(exprs), Column: "`updated_at`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q userSNSDeleteSQL) UpdatedAtIn(vs ...time.Time) userSNSDeleteSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`updated_at`"}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 

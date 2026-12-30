@@ -104,6 +104,14 @@ func (c Column) FieldName() string {
 
 type Where []Expr
 
+// Append returns a new list with expr added as the last condition. The receiver
+// is left untouched, so queries derived from the same base do not affect each other.
+func (wh Where) Append(expr Expr) Where {
+	wheres := make(Where, len(wh), len(wh)+1)
+	copy(wheres, wh)
+	return append(wheres, expr)
+}
+
 func (wh Where) ToSql() (string, []any, error) {
 	if len(wh) == 0 {
 		return "", nil, nil

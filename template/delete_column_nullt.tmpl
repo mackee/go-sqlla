@@ -2,19 +2,19 @@
 {{ $smallTableName := .TableName | toCamel | untitle }}
 func (q {{ $smallTableName }}DeleteSQL) {{ .MethodName }}(v {{ .TypeName }}, exprs ...sqlla.Operator) {{ $smallTableName }}DeleteSQL {
 	where := {{ .ExprValue }}{Value: sql.Null[{{ .BaseTypeName }}]{ V: {{ .ExprValueIdentifier }}, Valid: true }, Op: sqlla.Operators(exprs), Column: {{ cquoteby .Name }}}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q {{ $smallTableName }}DeleteSQL) {{ .MethodName }}IsNull() {{ $smallTableName }}DeleteSQL {
 	where := {{ .ExprValue }}{Value: sql.Null[{{ .BaseTypeName }}]{ Valid: false }, Op: sqlla.Operators{sqlla.OpEqual}, Column: {{ cquoteby .Name }}}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q {{ $smallTableName }}DeleteSQL) {{ .MethodName }}IsNotNull() {{ $smallTableName }}DeleteSQL {
 	where := {{ .ExprValue }}{Value: sql.Null[{{ .BaseTypeName }}]{ Valid: false }, Op: sqlla.Operators{sqlla.OpNot}, Column: {{ cquoteby .Name }}}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -24,7 +24,7 @@ func (q {{ $smallTableName }}DeleteSQL) {{ .MethodName }}In(vs ...{{ .TypeName }
 		_vs = append(_vs, {{ .ExprValueIdentifier }})
 	}
 	where := {{ .ExprMultiValue }}{Values: _vs, Op: sqlla.MakeInOperator(len(vs)), Column: {{ cquoteby .Name }}}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 {{- end }}

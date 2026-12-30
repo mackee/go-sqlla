@@ -62,7 +62,7 @@ func (q accountSelectSQL) Or(qs ...accountSelectSQL) accountSelectSQL {
 	for _, q := range qs {
 		ws = append(ws, q.where)
 	}
-	q.where = append(q.where, sqlla.ExprOr(ws))
+	q.where = q.where.Append(sqlla.ExprOr(ws))
 	return q
 }
 
@@ -99,7 +99,7 @@ func (q accountSelectSQL) SetColumns(columns ...string) accountSelectSQL {
 }
 
 func (q accountSelectSQL) JoinClause(clause string) accountSelectSQL {
-	q.joinClauses = append(q.joinClauses, clause)
+	q.joinClauses = append(q.joinClauses[:len(q.joinClauses):len(q.joinClauses)], clause)
 	return q
 }
 
@@ -129,7 +129,7 @@ func (q accountSelectSQL) GroupBy(columns ...string) accountSelectSQL {
 
 func (q accountSelectSQL) ID(v AccountID, exprs ...sqlla.Operator) accountSelectSQL {
 	where := sqlla.ExprValue[int64]{Value: int64(v), Op: sqlla.Operators(exprs), Column: q.appendColumnPrefix("\"id\"")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -139,7 +139,7 @@ func (q accountSelectSQL) IDIn(vs ...AccountID) accountSelectSQL {
 		_vs = append(_vs, int64(v))
 	}
 	where := sqlla.ExprMultiValue[int64]{Values: _vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("\"id\"")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -151,13 +151,13 @@ func (q accountSelectSQL) OrderByID(order sqlla.Order) accountSelectSQL {
 
 func (q accountSelectSQL) Name(v string, exprs ...sqlla.Operator) accountSelectSQL {
 	where := sqlla.ExprValue[string]{Value: v, Op: sqlla.Operators(exprs), Column: q.appendColumnPrefix("\"name\"")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q accountSelectSQL) NameIn(vs ...string) accountSelectSQL {
 	where := sqlla.ExprMultiValue[string]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("\"name\"")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -169,13 +169,13 @@ func (q accountSelectSQL) OrderByName(order sqlla.Order) accountSelectSQL {
 
 func (q accountSelectSQL) Embedding(v pgvector.Vector, exprs ...sqlla.Operator) accountSelectSQL {
 	where := sqlla.ExprValue[pgvector.Vector]{Value: v, Op: sqlla.Operators(exprs), Column: q.appendColumnPrefix("\"embedding\"")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q accountSelectSQL) EmbeddingIn(vs ...pgvector.Vector) accountSelectSQL {
 	where := sqlla.ExprMultiValue[pgvector.Vector]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("\"embedding\"")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -187,13 +187,13 @@ func (q accountSelectSQL) OrderByEmbedding(order sqlla.Order) accountSelectSQL {
 
 func (q accountSelectSQL) CreatedAt(v time.Time, exprs ...sqlla.Operator) accountSelectSQL {
 	where := sqlla.ExprValue[time.Time]{Value: v, Op: sqlla.Operators(exprs), Column: q.appendColumnPrefix("\"created_at\"")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q accountSelectSQL) CreatedAtIn(vs ...time.Time) accountSelectSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("\"created_at\"")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -205,13 +205,13 @@ func (q accountSelectSQL) OrderByCreatedAt(order sqlla.Order) accountSelectSQL {
 
 func (q accountSelectSQL) UpdatedAt(v time.Time, exprs ...sqlla.Operator) accountSelectSQL {
 	where := sqlla.ExprValue[time.Time]{Value: v, Op: sqlla.Operators(exprs), Column: q.appendColumnPrefix("\"updated_at\"")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q accountSelectSQL) UpdatedAtIn(vs ...time.Time) accountSelectSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("\"updated_at\"")}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -426,7 +426,7 @@ func (q accountUpdateSQL) SetID(v AccountID) accountUpdateSQL {
 
 func (q accountUpdateSQL) WhereID(v AccountID, exprs ...sqlla.Operator) accountUpdateSQL {
 	where := sqlla.ExprValue[int64]{Value: int64(v), Op: sqlla.Operators(exprs), Column: "\"id\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -436,7 +436,7 @@ func (q accountUpdateSQL) WhereIDIn(vs ...AccountID) accountUpdateSQL {
 		_vs = append(_vs, int64(v))
 	}
 	where := sqlla.ExprMultiValue[int64]{Values: _vs, Op: sqlla.MakeInOperator(len(vs)), Column: "\"id\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -447,13 +447,13 @@ func (q accountUpdateSQL) SetName(v string) accountUpdateSQL {
 
 func (q accountUpdateSQL) WhereName(v string, exprs ...sqlla.Operator) accountUpdateSQL {
 	where := sqlla.ExprValue[string]{Value: v, Op: sqlla.Operators(exprs), Column: "\"name\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q accountUpdateSQL) WhereNameIn(vs ...string) accountUpdateSQL {
 	where := sqlla.ExprMultiValue[string]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "\"name\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -464,13 +464,13 @@ func (q accountUpdateSQL) SetEmbedding(v pgvector.Vector) accountUpdateSQL {
 
 func (q accountUpdateSQL) WhereEmbedding(v pgvector.Vector, exprs ...sqlla.Operator) accountUpdateSQL {
 	where := sqlla.ExprValue[pgvector.Vector]{Value: v, Op: sqlla.Operators(exprs), Column: "\"embedding\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q accountUpdateSQL) WhereEmbeddingIn(vs ...pgvector.Vector) accountUpdateSQL {
 	where := sqlla.ExprMultiValue[pgvector.Vector]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "\"embedding\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -481,13 +481,13 @@ func (q accountUpdateSQL) SetCreatedAt(v time.Time) accountUpdateSQL {
 
 func (q accountUpdateSQL) WhereCreatedAt(v time.Time, exprs ...sqlla.Operator) accountUpdateSQL {
 	where := sqlla.ExprValue[time.Time]{Value: v, Op: sqlla.Operators(exprs), Column: "\"created_at\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q accountUpdateSQL) WhereCreatedAtIn(vs ...time.Time) accountUpdateSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "\"created_at\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -498,13 +498,13 @@ func (q accountUpdateSQL) SetUpdatedAt(v time.Time) accountUpdateSQL {
 
 func (q accountUpdateSQL) WhereUpdatedAt(v time.Time, exprs ...sqlla.Operator) accountUpdateSQL {
 	where := sqlla.ExprValue[time.Time]{Value: v, Op: sqlla.Operators(exprs), Column: "\"updated_at\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q accountUpdateSQL) WhereUpdatedAtIn(vs ...time.Time) accountUpdateSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "\"updated_at\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -1243,7 +1243,7 @@ func (q accountSQL) Delete() accountDeleteSQL {
 
 func (q accountDeleteSQL) ID(v AccountID, exprs ...sqlla.Operator) accountDeleteSQL {
 	where := sqlla.ExprValue[int64]{Value: int64(v), Op: sqlla.Operators(exprs), Column: "\"id\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
@@ -1253,55 +1253,55 @@ func (q accountDeleteSQL) IDIn(vs ...AccountID) accountDeleteSQL {
 		_vs = append(_vs, int64(v))
 	}
 	where := sqlla.ExprMultiValue[int64]{Values: _vs, Op: sqlla.MakeInOperator(len(vs)), Column: "\"id\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q accountDeleteSQL) Name(v string, exprs ...sqlla.Operator) accountDeleteSQL {
 	where := sqlla.ExprValue[string]{Value: v, Op: sqlla.Operators(exprs), Column: "\"name\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q accountDeleteSQL) NameIn(vs ...string) accountDeleteSQL {
 	where := sqlla.ExprMultiValue[string]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "\"name\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q accountDeleteSQL) Embedding(v pgvector.Vector, exprs ...sqlla.Operator) accountDeleteSQL {
 	where := sqlla.ExprValue[pgvector.Vector]{Value: v, Op: sqlla.Operators(exprs), Column: "\"embedding\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q accountDeleteSQL) EmbeddingIn(vs ...pgvector.Vector) accountDeleteSQL {
 	where := sqlla.ExprMultiValue[pgvector.Vector]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "\"embedding\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q accountDeleteSQL) CreatedAt(v time.Time, exprs ...sqlla.Operator) accountDeleteSQL {
 	where := sqlla.ExprValue[time.Time]{Value: v, Op: sqlla.Operators(exprs), Column: "\"created_at\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q accountDeleteSQL) CreatedAtIn(vs ...time.Time) accountDeleteSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "\"created_at\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q accountDeleteSQL) UpdatedAt(v time.Time, exprs ...sqlla.Operator) accountDeleteSQL {
 	where := sqlla.ExprValue[time.Time]{Value: v, Op: sqlla.Operators(exprs), Column: "\"updated_at\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
 func (q accountDeleteSQL) UpdatedAtIn(vs ...time.Time) accountDeleteSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "\"updated_at\""}
-	q.where = append(q.where, where)
+	q.where = q.where.Append(where)
 	return q
 }
 
