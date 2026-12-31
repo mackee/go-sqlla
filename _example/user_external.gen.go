@@ -136,6 +136,8 @@ func (q userExternalSelectSQL) ID(v uint64, exprs ...sqlla.Operator) userExterna
 	return q
 }
 
+// IDIn adds an IN condition on id. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q userExternalSelectSQL) IDIn(vs ...uint64) userExternalSelectSQL {
 	where := sqlla.ExprMultiValue[uint64]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("`id`")}
 	q.where = q.where.Append(where)
@@ -159,6 +161,8 @@ func (q userExternalSelectSQL) UserID(v uint64, exprs ...sqlla.Operator) userExt
 	return q
 }
 
+// UserIDIn adds an IN condition on user_id. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q userExternalSelectSQL) UserIDIn(vs ...uint64) userExternalSelectSQL {
 	where := sqlla.ExprMultiValue[uint64]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("`user_id`")}
 	q.where = q.where.Append(where)
@@ -177,6 +181,8 @@ func (q userExternalSelectSQL) IconImage(v []byte, exprs ...sqlla.Operator) user
 	return q
 }
 
+// IconImageIn adds an IN condition on icon_image. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q userExternalSelectSQL) IconImageIn(vs ...[]byte) userExternalSelectSQL {
 	where := sqlla.ExprMultiValue[[]byte]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("`icon_image`")}
 	q.where = q.where.Append(where)
@@ -195,6 +201,8 @@ func (q userExternalSelectSQL) CreatedAt(v time.Time, exprs ...sqlla.Operator) u
 	return q
 }
 
+// CreatedAtIn adds an IN condition on created_at. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q userExternalSelectSQL) CreatedAtIn(vs ...time.Time) userExternalSelectSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("`created_at`")}
 	q.where = q.where.Append(where)
@@ -213,6 +221,8 @@ func (q userExternalSelectSQL) UpdatedAt(v time.Time, exprs ...sqlla.Operator) u
 	return q
 }
 
+// UpdatedAtIn adds an IN condition on updated_at. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q userExternalSelectSQL) UpdatedAtIn(vs ...time.Time) userExternalSelectSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("`updated_at`")}
 	q.where = q.where.Append(where)
@@ -431,6 +441,8 @@ func (q userExternalUpdateSQL) WhereID(v uint64, exprs ...sqlla.Operator) userEx
 	return q
 }
 
+// WhereIDIn adds an IN condition on id. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q userExternalUpdateSQL) WhereIDIn(vs ...uint64) userExternalUpdateSQL {
 	where := sqlla.ExprMultiValue[uint64]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`id`"}
 	q.where = q.where.Append(where)
@@ -448,6 +460,8 @@ func (q userExternalUpdateSQL) WhereUserID(v uint64, exprs ...sqlla.Operator) us
 	return q
 }
 
+// WhereUserIDIn adds an IN condition on user_id. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q userExternalUpdateSQL) WhereUserIDIn(vs ...uint64) userExternalUpdateSQL {
 	where := sqlla.ExprMultiValue[uint64]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`user_id`"}
 	q.where = q.where.Append(where)
@@ -465,6 +479,8 @@ func (q userExternalUpdateSQL) WhereIconImage(v []byte, exprs ...sqlla.Operator)
 	return q
 }
 
+// WhereIconImageIn adds an IN condition on icon_image. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q userExternalUpdateSQL) WhereIconImageIn(vs ...[]byte) userExternalUpdateSQL {
 	where := sqlla.ExprMultiValue[[]byte]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`icon_image`"}
 	q.where = q.where.Append(where)
@@ -482,6 +498,8 @@ func (q userExternalUpdateSQL) WhereCreatedAt(v time.Time, exprs ...sqlla.Operat
 	return q
 }
 
+// WhereCreatedAtIn adds an IN condition on created_at. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q userExternalUpdateSQL) WhereCreatedAtIn(vs ...time.Time) userExternalUpdateSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`created_at`"}
 	q.where = q.where.Append(where)
@@ -499,6 +517,8 @@ func (q userExternalUpdateSQL) WhereUpdatedAt(v time.Time, exprs ...sqlla.Operat
 	return q
 }
 
+// WhereUpdatedAtIn adds an IN condition on updated_at. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q userExternalUpdateSQL) WhereUpdatedAtIn(vs ...time.Time) userExternalUpdateSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`updated_at`"}
 	q.where = q.where.Append(where)
@@ -891,6 +911,8 @@ func (q userExternalDeleteSQL) ID(v uint64, exprs ...sqlla.Operator) userExterna
 	return q
 }
 
+// IDIn adds an IN condition on id. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q userExternalDeleteSQL) IDIn(vs ...uint64) userExternalDeleteSQL {
 	where := sqlla.ExprMultiValue[uint64]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`id`"}
 	q.where = q.where.Append(where)
@@ -903,6 +925,8 @@ func (q userExternalDeleteSQL) UserID(v uint64, exprs ...sqlla.Operator) userExt
 	return q
 }
 
+// UserIDIn adds an IN condition on user_id. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q userExternalDeleteSQL) UserIDIn(vs ...uint64) userExternalDeleteSQL {
 	where := sqlla.ExprMultiValue[uint64]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`user_id`"}
 	q.where = q.where.Append(where)
@@ -915,6 +939,8 @@ func (q userExternalDeleteSQL) IconImage(v []byte, exprs ...sqlla.Operator) user
 	return q
 }
 
+// IconImageIn adds an IN condition on icon_image. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q userExternalDeleteSQL) IconImageIn(vs ...[]byte) userExternalDeleteSQL {
 	where := sqlla.ExprMultiValue[[]byte]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`icon_image`"}
 	q.where = q.where.Append(where)
@@ -927,6 +953,8 @@ func (q userExternalDeleteSQL) CreatedAt(v time.Time, exprs ...sqlla.Operator) u
 	return q
 }
 
+// CreatedAtIn adds an IN condition on created_at. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q userExternalDeleteSQL) CreatedAtIn(vs ...time.Time) userExternalDeleteSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`created_at`"}
 	q.where = q.where.Append(where)
@@ -939,6 +967,8 @@ func (q userExternalDeleteSQL) UpdatedAt(v time.Time, exprs ...sqlla.Operator) u
 	return q
 }
 
+// UpdatedAtIn adds an IN condition on updated_at. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q userExternalDeleteSQL) UpdatedAtIn(vs ...time.Time) userExternalDeleteSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`updated_at`"}
 	q.where = q.where.Append(where)

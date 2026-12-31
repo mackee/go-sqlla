@@ -9,6 +9,8 @@ func (q {{ $smallTableName }}DeleteSQL) {{ .MethodName }}(v {{ .TypeName }}, exp
 }
 
 
+// {{ .MethodName }}In adds an IN condition on {{ .Name }}. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q {{ $smallTableName }}DeleteSQL) {{ .MethodName }}In(vs ...{{ .TypeName }}) {{ $smallTableName }}DeleteSQL {
 {{- if .HasUnderlyingType }}
 	_vs := make([]{{ .BaseTypeName }}, 0, len(vs))

@@ -274,6 +274,19 @@ q := NewUserSQL().Select().
 // Generates: SELECT ... FROM `users` WHERE `email` LIKE ? AND (( `name` = ? ) OR ( `name` = ? ));
 ```
 
+#### IN requires at least one value
+
+Methods such as `IDIn` must receive at least one value. The compiler cannot check the length of a slice, so check it before you pass one:
+
+```go
+if len(ids) == 0 {
+    return nil, nil
+}
+q := NewUserSQL().Select().IDIn(ids...)
+```
+
+If there are no values, `IDIn` itself does not report it. `ToSql` and the methods that run the query return an error that wraps `sqlla.ErrEmptyIn`, and no query is sent to the database.
+
 ### ORDER BY, LIMIT, OFFSET
 
 Each `OrderBy` call adds a column. Earlier calls take precedence:

@@ -133,6 +133,8 @@ func (q accountSelectSQL) ID(v AccountID, exprs ...sqlla.Operator) accountSelect
 	return q
 }
 
+// IDIn adds an IN condition on id. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q accountSelectSQL) IDIn(vs ...AccountID) accountSelectSQL {
 	_vs := make([]int64, 0, len(vs))
 	for _, v := range vs {
@@ -155,6 +157,8 @@ func (q accountSelectSQL) Name(v string, exprs ...sqlla.Operator) accountSelectS
 	return q
 }
 
+// NameIn adds an IN condition on name. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q accountSelectSQL) NameIn(vs ...string) accountSelectSQL {
 	where := sqlla.ExprMultiValue[string]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("\"name\"")}
 	q.where = q.where.Append(where)
@@ -173,6 +177,8 @@ func (q accountSelectSQL) Embedding(v pgvector.Vector, exprs ...sqlla.Operator) 
 	return q
 }
 
+// EmbeddingIn adds an IN condition on embedding. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q accountSelectSQL) EmbeddingIn(vs ...pgvector.Vector) accountSelectSQL {
 	where := sqlla.ExprMultiValue[pgvector.Vector]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("\"embedding\"")}
 	q.where = q.where.Append(where)
@@ -191,6 +197,8 @@ func (q accountSelectSQL) CreatedAt(v time.Time, exprs ...sqlla.Operator) accoun
 	return q
 }
 
+// CreatedAtIn adds an IN condition on created_at. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q accountSelectSQL) CreatedAtIn(vs ...time.Time) accountSelectSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("\"created_at\"")}
 	q.where = q.where.Append(where)
@@ -209,6 +217,8 @@ func (q accountSelectSQL) UpdatedAt(v time.Time, exprs ...sqlla.Operator) accoun
 	return q
 }
 
+// UpdatedAtIn adds an IN condition on updated_at. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q accountSelectSQL) UpdatedAtIn(vs ...time.Time) accountSelectSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("\"updated_at\"")}
 	q.where = q.where.Append(where)
@@ -430,6 +440,8 @@ func (q accountUpdateSQL) WhereID(v AccountID, exprs ...sqlla.Operator) accountU
 	return q
 }
 
+// WhereIDIn adds an IN condition on id. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q accountUpdateSQL) WhereIDIn(vs ...AccountID) accountUpdateSQL {
 	_vs := make([]int64, 0, len(vs))
 	for _, v := range vs {
@@ -451,6 +463,8 @@ func (q accountUpdateSQL) WhereName(v string, exprs ...sqlla.Operator) accountUp
 	return q
 }
 
+// WhereNameIn adds an IN condition on name. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q accountUpdateSQL) WhereNameIn(vs ...string) accountUpdateSQL {
 	where := sqlla.ExprMultiValue[string]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "\"name\""}
 	q.where = q.where.Append(where)
@@ -468,6 +482,8 @@ func (q accountUpdateSQL) WhereEmbedding(v pgvector.Vector, exprs ...sqlla.Opera
 	return q
 }
 
+// WhereEmbeddingIn adds an IN condition on embedding. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q accountUpdateSQL) WhereEmbeddingIn(vs ...pgvector.Vector) accountUpdateSQL {
 	where := sqlla.ExprMultiValue[pgvector.Vector]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "\"embedding\""}
 	q.where = q.where.Append(where)
@@ -485,6 +501,8 @@ func (q accountUpdateSQL) WhereCreatedAt(v time.Time, exprs ...sqlla.Operator) a
 	return q
 }
 
+// WhereCreatedAtIn adds an IN condition on created_at. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q accountUpdateSQL) WhereCreatedAtIn(vs ...time.Time) accountUpdateSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "\"created_at\""}
 	q.where = q.where.Append(where)
@@ -502,6 +520,8 @@ func (q accountUpdateSQL) WhereUpdatedAt(v time.Time, exprs ...sqlla.Operator) a
 	return q
 }
 
+// WhereUpdatedAtIn adds an IN condition on updated_at. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q accountUpdateSQL) WhereUpdatedAtIn(vs ...time.Time) accountUpdateSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "\"updated_at\""}
 	q.where = q.where.Append(where)
@@ -1247,6 +1267,8 @@ func (q accountDeleteSQL) ID(v AccountID, exprs ...sqlla.Operator) accountDelete
 	return q
 }
 
+// IDIn adds an IN condition on id. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q accountDeleteSQL) IDIn(vs ...AccountID) accountDeleteSQL {
 	_vs := make([]int64, 0, len(vs))
 	for _, v := range vs {
@@ -1263,6 +1285,8 @@ func (q accountDeleteSQL) Name(v string, exprs ...sqlla.Operator) accountDeleteS
 	return q
 }
 
+// NameIn adds an IN condition on name. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q accountDeleteSQL) NameIn(vs ...string) accountDeleteSQL {
 	where := sqlla.ExprMultiValue[string]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "\"name\""}
 	q.where = q.where.Append(where)
@@ -1275,6 +1299,8 @@ func (q accountDeleteSQL) Embedding(v pgvector.Vector, exprs ...sqlla.Operator) 
 	return q
 }
 
+// EmbeddingIn adds an IN condition on embedding. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q accountDeleteSQL) EmbeddingIn(vs ...pgvector.Vector) accountDeleteSQL {
 	where := sqlla.ExprMultiValue[pgvector.Vector]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "\"embedding\""}
 	q.where = q.where.Append(where)
@@ -1287,6 +1313,8 @@ func (q accountDeleteSQL) CreatedAt(v time.Time, exprs ...sqlla.Operator) accoun
 	return q
 }
 
+// CreatedAtIn adds an IN condition on created_at. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q accountDeleteSQL) CreatedAtIn(vs ...time.Time) accountDeleteSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "\"created_at\""}
 	q.where = q.where.Append(where)
@@ -1299,6 +1327,8 @@ func (q accountDeleteSQL) UpdatedAt(v time.Time, exprs ...sqlla.Operator) accoun
 	return q
 }
 
+// UpdatedAtIn adds an IN condition on updated_at. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q accountDeleteSQL) UpdatedAtIn(vs ...time.Time) accountDeleteSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "\"updated_at\""}
 	q.where = q.where.Append(where)

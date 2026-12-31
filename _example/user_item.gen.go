@@ -136,6 +136,8 @@ func (q userItemSelectSQL) ID(v uint64, exprs ...sqlla.Operator) userItemSelectS
 	return q
 }
 
+// IDIn adds an IN condition on id. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q userItemSelectSQL) IDIn(vs ...uint64) userItemSelectSQL {
 	where := sqlla.ExprMultiValue[uint64]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("`id`")}
 	q.where = q.where.Append(where)
@@ -159,6 +161,8 @@ func (q userItemSelectSQL) UserID(v uint64, exprs ...sqlla.Operator) userItemSel
 	return q
 }
 
+// UserIDIn adds an IN condition on user_id. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q userItemSelectSQL) UserIDIn(vs ...uint64) userItemSelectSQL {
 	where := sqlla.ExprMultiValue[uint64]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("`user_id`")}
 	q.where = q.where.Append(where)
@@ -177,6 +181,8 @@ func (q userItemSelectSQL) ItemID(v string, exprs ...sqlla.Operator) userItemSel
 	return q
 }
 
+// ItemIDIn adds an IN condition on item_id. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q userItemSelectSQL) ItemIDIn(vs ...string) userItemSelectSQL {
 	where := sqlla.ExprMultiValue[string]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("`item_id`")}
 	q.where = q.where.Append(where)
@@ -195,6 +201,8 @@ func (q userItemSelectSQL) IsUsed(v bool, exprs ...sqlla.Operator) userItemSelec
 	return q
 }
 
+// IsUsedIn adds an IN condition on is_used. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q userItemSelectSQL) IsUsedIn(vs ...bool) userItemSelectSQL {
 	where := sqlla.ExprMultiValue[bool]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("`is_used`")}
 	q.where = q.where.Append(where)
@@ -213,6 +221,8 @@ func (q userItemSelectSQL) HasExtension(v sql.NullBool, exprs ...sqlla.Operator)
 	return q
 }
 
+// HasExtensionIn adds an IN condition on has_extension. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q userItemSelectSQL) HasExtensionIn(vs ...sql.NullBool) userItemSelectSQL {
 	where := sqlla.ExprMultiValue[sql.NullBool]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("`has_extension`")}
 	q.where = q.where.Append(where)
@@ -231,6 +241,8 @@ func (q userItemSelectSQL) UsedAt(v sql.NullTime, exprs ...sqlla.Operator) userI
 	return q
 }
 
+// UsedAtIn adds an IN condition on used_at. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q userItemSelectSQL) UsedAtIn(vs ...sql.NullTime) userItemSelectSQL {
 	where := sqlla.ExprMultiValue[sql.NullTime]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("`used_at`")}
 	q.where = q.where.Append(where)
@@ -450,6 +462,8 @@ func (q userItemUpdateSQL) WhereID(v uint64, exprs ...sqlla.Operator) userItemUp
 	return q
 }
 
+// WhereIDIn adds an IN condition on id. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q userItemUpdateSQL) WhereIDIn(vs ...uint64) userItemUpdateSQL {
 	where := sqlla.ExprMultiValue[uint64]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`id`"}
 	q.where = q.where.Append(where)
@@ -467,6 +481,8 @@ func (q userItemUpdateSQL) WhereUserID(v uint64, exprs ...sqlla.Operator) userIt
 	return q
 }
 
+// WhereUserIDIn adds an IN condition on user_id. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q userItemUpdateSQL) WhereUserIDIn(vs ...uint64) userItemUpdateSQL {
 	where := sqlla.ExprMultiValue[uint64]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`user_id`"}
 	q.where = q.where.Append(where)
@@ -484,6 +500,8 @@ func (q userItemUpdateSQL) WhereItemID(v string, exprs ...sqlla.Operator) userIt
 	return q
 }
 
+// WhereItemIDIn adds an IN condition on item_id. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q userItemUpdateSQL) WhereItemIDIn(vs ...string) userItemUpdateSQL {
 	where := sqlla.ExprMultiValue[string]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`item_id`"}
 	q.where = q.where.Append(where)
@@ -501,6 +519,8 @@ func (q userItemUpdateSQL) WhereIsUsed(v bool, exprs ...sqlla.Operator) userItem
 	return q
 }
 
+// WhereIsUsedIn adds an IN condition on is_used. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q userItemUpdateSQL) WhereIsUsedIn(vs ...bool) userItemUpdateSQL {
 	where := sqlla.ExprMultiValue[bool]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`is_used`"}
 	q.where = q.where.Append(where)
@@ -518,6 +538,8 @@ func (q userItemUpdateSQL) WhereHasExtension(v sql.NullBool, exprs ...sqlla.Oper
 	return q
 }
 
+// WhereHasExtensionIn adds an IN condition on has_extension. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q userItemUpdateSQL) WhereHasExtensionIn(vs ...sql.NullBool) userItemUpdateSQL {
 	where := sqlla.ExprMultiValue[sql.NullBool]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`has_extension`"}
 	q.where = q.where.Append(where)
@@ -535,6 +557,8 @@ func (q userItemUpdateSQL) WhereUsedAt(v sql.NullTime, exprs ...sqlla.Operator) 
 	return q
 }
 
+// WhereUsedAtIn adds an IN condition on used_at. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q userItemUpdateSQL) WhereUsedAtIn(vs ...sql.NullTime) userItemUpdateSQL {
 	where := sqlla.ExprMultiValue[sql.NullTime]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`used_at`"}
 	q.where = q.where.Append(where)
@@ -947,6 +971,8 @@ func (q userItemDeleteSQL) ID(v uint64, exprs ...sqlla.Operator) userItemDeleteS
 	return q
 }
 
+// IDIn adds an IN condition on id. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q userItemDeleteSQL) IDIn(vs ...uint64) userItemDeleteSQL {
 	where := sqlla.ExprMultiValue[uint64]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`id`"}
 	q.where = q.where.Append(where)
@@ -959,6 +985,8 @@ func (q userItemDeleteSQL) UserID(v uint64, exprs ...sqlla.Operator) userItemDel
 	return q
 }
 
+// UserIDIn adds an IN condition on user_id. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q userItemDeleteSQL) UserIDIn(vs ...uint64) userItemDeleteSQL {
 	where := sqlla.ExprMultiValue[uint64]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`user_id`"}
 	q.where = q.where.Append(where)
@@ -971,6 +999,8 @@ func (q userItemDeleteSQL) ItemID(v string, exprs ...sqlla.Operator) userItemDel
 	return q
 }
 
+// ItemIDIn adds an IN condition on item_id. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q userItemDeleteSQL) ItemIDIn(vs ...string) userItemDeleteSQL {
 	where := sqlla.ExprMultiValue[string]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`item_id`"}
 	q.where = q.where.Append(where)
@@ -983,6 +1013,8 @@ func (q userItemDeleteSQL) IsUsed(v bool, exprs ...sqlla.Operator) userItemDelet
 	return q
 }
 
+// IsUsedIn adds an IN condition on is_used. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q userItemDeleteSQL) IsUsedIn(vs ...bool) userItemDeleteSQL {
 	where := sqlla.ExprMultiValue[bool]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`is_used`"}
 	q.where = q.where.Append(where)
@@ -995,6 +1027,8 @@ func (q userItemDeleteSQL) HasExtension(v sql.NullBool, exprs ...sqlla.Operator)
 	return q
 }
 
+// HasExtensionIn adds an IN condition on has_extension. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q userItemDeleteSQL) HasExtensionIn(vs ...sql.NullBool) userItemDeleteSQL {
 	where := sqlla.ExprMultiValue[sql.NullBool]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`has_extension`"}
 	q.where = q.where.Append(where)
@@ -1007,6 +1041,8 @@ func (q userItemDeleteSQL) UsedAt(v sql.NullTime, exprs ...sqlla.Operator) userI
 	return q
 }
 
+// UsedAtIn adds an IN condition on used_at. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q userItemDeleteSQL) UsedAtIn(vs ...sql.NullTime) userItemDeleteSQL {
 	where := sqlla.ExprMultiValue[sql.NullTime]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`used_at`"}
 	q.where = q.where.Append(where)

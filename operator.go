@@ -1,6 +1,7 @@
 package sqlla
 
 import (
+	"errors"
 	"strconv"
 	"strings"
 )
@@ -40,19 +41,36 @@ type OperatorMulti interface {
 	ToSqlPg(offset int) (string, int, error)
 }
 
+// ErrEmptyIn is returned when a query is built with an IN operator that has no values.
+var ErrEmptyIn = errors.New("sqlla: IN requires at least one value")
+
+// OperatorIn is the IN operator. Use MakeInOperator to create it.
 type OperatorIn struct {
 	num int
 }
 
+// String returns the operator with ? placeholders. Unlike ToSql, it does not
+// report an operator without values and returns "IN()", which is not valid SQL.
 func (o *OperatorIn) String() string {
+	if o.num <= 0 {
+		return "IN()"
+	}
 	return "IN(?" + strings.Repeat(",?", o.num-1) + ")"
 }
 
+// ToSql returns the operator with ? placeholders, or ErrEmptyIn if it has no values.
 func (o *OperatorIn) ToSql() (string, error) {
+	if o.num <= 0 {
+		return "", ErrEmptyIn
+	}
 	return o.String(), nil
 }
 
+// ToSqlPg returns the operator with $n placeholders, or ErrEmptyIn if it has no values.
 func (o *OperatorIn) ToSqlPg(offset int) (string, int, error) {
+	if o.num <= 0 {
+		return "", 0, ErrEmptyIn
+	}
 	b := &strings.Builder{}
 	b.WriteString("IN(")
 	for i := range o.num {
@@ -65,6 +83,8 @@ func (o *OperatorIn) ToSqlPg(offset int) (string, int, error) {
 	return b.String(), offset + o.num, nil
 }
 
+// MakeInOperator returns an IN operator with n placeholders. n must be greater
+// than 0; otherwise ToSql and ToSqlPg return ErrEmptyIn.
 func MakeInOperator(n int) *OperatorIn {
 	return &OperatorIn{num: n}
 }

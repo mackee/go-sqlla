@@ -138,6 +138,8 @@ func (q userSelectSQL) ID(v UserId, exprs ...sqlla.Operator) userSelectSQL {
 	return q
 }
 
+// IDIn adds an IN condition on id. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q userSelectSQL) IDIn(vs ...UserId) userSelectSQL {
 	_vs := make([]uint64, 0, len(vs))
 	for _, v := range vs {
@@ -165,6 +167,8 @@ func (q userSelectSQL) Name(v string, exprs ...sqlla.Operator) userSelectSQL {
 	return q
 }
 
+// NameIn adds an IN condition on name. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q userSelectSQL) NameIn(vs ...string) userSelectSQL {
 	where := sqlla.ExprMultiValue[string]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("`name`")}
 	q.where = q.where.Append(where)
@@ -183,6 +187,8 @@ func (q userSelectSQL) Age(v sql.NullInt64, exprs ...sqlla.Operator) userSelectS
 	return q
 }
 
+// AgeIn adds an IN condition on age. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q userSelectSQL) AgeIn(vs ...sql.NullInt64) userSelectSQL {
 	where := sqlla.ExprMultiValue[sql.NullInt64]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("`age`")}
 	q.where = q.where.Append(where)
@@ -201,6 +207,8 @@ func (q userSelectSQL) Rate(v float64, exprs ...sqlla.Operator) userSelectSQL {
 	return q
 }
 
+// RateIn adds an IN condition on rate. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q userSelectSQL) RateIn(vs ...float64) userSelectSQL {
 	where := sqlla.ExprMultiValue[float64]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("`rate`")}
 	q.where = q.where.Append(where)
@@ -219,6 +227,8 @@ func (q userSelectSQL) IconImage(v []byte, exprs ...sqlla.Operator) userSelectSQ
 	return q
 }
 
+// IconImageIn adds an IN condition on icon_image. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q userSelectSQL) IconImageIn(vs ...[]byte) userSelectSQL {
 	where := sqlla.ExprMultiValue[[]byte]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("`icon_image`")}
 	q.where = q.where.Append(where)
@@ -237,6 +247,8 @@ func (q userSelectSQL) CreatedAt(v time.Time, exprs ...sqlla.Operator) userSelec
 	return q
 }
 
+// CreatedAtIn adds an IN condition on created_at. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q userSelectSQL) CreatedAtIn(vs ...time.Time) userSelectSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("`created_at`")}
 	q.where = q.where.Append(where)
@@ -255,6 +267,8 @@ func (q userSelectSQL) UpdatedAt(v mysql.NullTime, exprs ...sqlla.Operator) user
 	return q
 }
 
+// UpdatedAtIn adds an IN condition on updated_at. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q userSelectSQL) UpdatedAtIn(vs ...mysql.NullTime) userSelectSQL {
 	where := sqlla.ExprMultiValue[mysql.NullTime]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("`updated_at`")}
 	q.where = q.where.Append(where)
@@ -475,6 +489,8 @@ func (q userUpdateSQL) WhereID(v UserId, exprs ...sqlla.Operator) userUpdateSQL 
 	return q
 }
 
+// WhereIDIn adds an IN condition on id. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q userUpdateSQL) WhereIDIn(vs ...UserId) userUpdateSQL {
 	_vs := make([]uint64, 0, len(vs))
 	for _, v := range vs {
@@ -496,6 +512,8 @@ func (q userUpdateSQL) WhereName(v string, exprs ...sqlla.Operator) userUpdateSQ
 	return q
 }
 
+// WhereNameIn adds an IN condition on name. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q userUpdateSQL) WhereNameIn(vs ...string) userUpdateSQL {
 	where := sqlla.ExprMultiValue[string]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`name`"}
 	q.where = q.where.Append(where)
@@ -513,6 +531,8 @@ func (q userUpdateSQL) WhereAge(v sql.NullInt64, exprs ...sqlla.Operator) userUp
 	return q
 }
 
+// WhereAgeIn adds an IN condition on age. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q userUpdateSQL) WhereAgeIn(vs ...sql.NullInt64) userUpdateSQL {
 	where := sqlla.ExprMultiValue[sql.NullInt64]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`age`"}
 	q.where = q.where.Append(where)
@@ -530,6 +550,8 @@ func (q userUpdateSQL) WhereRate(v float64, exprs ...sqlla.Operator) userUpdateS
 	return q
 }
 
+// WhereRateIn adds an IN condition on rate. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q userUpdateSQL) WhereRateIn(vs ...float64) userUpdateSQL {
 	where := sqlla.ExprMultiValue[float64]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`rate`"}
 	q.where = q.where.Append(where)
@@ -547,6 +569,8 @@ func (q userUpdateSQL) WhereIconImage(v []byte, exprs ...sqlla.Operator) userUpd
 	return q
 }
 
+// WhereIconImageIn adds an IN condition on icon_image. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q userUpdateSQL) WhereIconImageIn(vs ...[]byte) userUpdateSQL {
 	where := sqlla.ExprMultiValue[[]byte]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`icon_image`"}
 	q.where = q.where.Append(where)
@@ -564,6 +588,8 @@ func (q userUpdateSQL) WhereCreatedAt(v time.Time, exprs ...sqlla.Operator) user
 	return q
 }
 
+// WhereCreatedAtIn adds an IN condition on created_at. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q userUpdateSQL) WhereCreatedAtIn(vs ...time.Time) userUpdateSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`created_at`"}
 	q.where = q.where.Append(where)
@@ -581,6 +607,8 @@ func (q userUpdateSQL) WhereUpdatedAt(v mysql.NullTime, exprs ...sqlla.Operator)
 	return q
 }
 
+// WhereUpdatedAtIn adds an IN condition on updated_at. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q userUpdateSQL) WhereUpdatedAtIn(vs ...mysql.NullTime) userUpdateSQL {
 	where := sqlla.ExprMultiValue[mysql.NullTime]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`updated_at`"}
 	q.where = q.where.Append(where)
@@ -1013,6 +1041,8 @@ func (q userDeleteSQL) ID(v UserId, exprs ...sqlla.Operator) userDeleteSQL {
 	return q
 }
 
+// IDIn adds an IN condition on id. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q userDeleteSQL) IDIn(vs ...UserId) userDeleteSQL {
 	_vs := make([]uint64, 0, len(vs))
 	for _, v := range vs {
@@ -1029,6 +1059,8 @@ func (q userDeleteSQL) Name(v string, exprs ...sqlla.Operator) userDeleteSQL {
 	return q
 }
 
+// NameIn adds an IN condition on name. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q userDeleteSQL) NameIn(vs ...string) userDeleteSQL {
 	where := sqlla.ExprMultiValue[string]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`name`"}
 	q.where = q.where.Append(where)
@@ -1041,6 +1073,8 @@ func (q userDeleteSQL) Age(v sql.NullInt64, exprs ...sqlla.Operator) userDeleteS
 	return q
 }
 
+// AgeIn adds an IN condition on age. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q userDeleteSQL) AgeIn(vs ...sql.NullInt64) userDeleteSQL {
 	where := sqlla.ExprMultiValue[sql.NullInt64]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`age`"}
 	q.where = q.where.Append(where)
@@ -1053,6 +1087,8 @@ func (q userDeleteSQL) Rate(v float64, exprs ...sqlla.Operator) userDeleteSQL {
 	return q
 }
 
+// RateIn adds an IN condition on rate. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q userDeleteSQL) RateIn(vs ...float64) userDeleteSQL {
 	where := sqlla.ExprMultiValue[float64]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`rate`"}
 	q.where = q.where.Append(where)
@@ -1065,6 +1101,8 @@ func (q userDeleteSQL) IconImage(v []byte, exprs ...sqlla.Operator) userDeleteSQ
 	return q
 }
 
+// IconImageIn adds an IN condition on icon_image. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q userDeleteSQL) IconImageIn(vs ...[]byte) userDeleteSQL {
 	where := sqlla.ExprMultiValue[[]byte]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`icon_image`"}
 	q.where = q.where.Append(where)
@@ -1077,6 +1115,8 @@ func (q userDeleteSQL) CreatedAt(v time.Time, exprs ...sqlla.Operator) userDelet
 	return q
 }
 
+// CreatedAtIn adds an IN condition on created_at. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q userDeleteSQL) CreatedAtIn(vs ...time.Time) userDeleteSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`created_at`"}
 	q.where = q.where.Append(where)
@@ -1089,6 +1129,8 @@ func (q userDeleteSQL) UpdatedAt(v mysql.NullTime, exprs ...sqlla.Operator) user
 	return q
 }
 
+// UpdatedAtIn adds an IN condition on updated_at. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q userDeleteSQL) UpdatedAtIn(vs ...mysql.NullTime) userDeleteSQL {
 	where := sqlla.ExprMultiValue[mysql.NullTime]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`updated_at`"}
 	q.where = q.where.Append(where)
