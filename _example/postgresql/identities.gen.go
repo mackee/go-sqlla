@@ -131,6 +131,8 @@ func (q identitySelectSQL) ID(v IdentityID, exprs ...sqlla.Operator) identitySel
 	return q
 }
 
+// IDIn adds an IN condition on id. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q identitySelectSQL) IDIn(vs ...IdentityID) identitySelectSQL {
 	_vs := make([]int64, 0, len(vs))
 	for _, v := range vs {
@@ -153,6 +155,8 @@ func (q identitySelectSQL) AccountID(v AccountID, exprs ...sqlla.Operator) ident
 	return q
 }
 
+// AccountIDIn adds an IN condition on account_id. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q identitySelectSQL) AccountIDIn(vs ...AccountID) identitySelectSQL {
 	_vs := make([]int64, 0, len(vs))
 	for _, v := range vs {
@@ -175,6 +179,8 @@ func (q identitySelectSQL) Email(v string, exprs ...sqlla.Operator) identitySele
 	return q
 }
 
+// EmailIn adds an IN condition on email. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q identitySelectSQL) EmailIn(vs ...string) identitySelectSQL {
 	where := sqlla.ExprMultiValue[string]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("\"email\"")}
 	q.where = q.where.Append(where)
@@ -193,6 +199,8 @@ func (q identitySelectSQL) CreatedAt(v time.Time, exprs ...sqlla.Operator) ident
 	return q
 }
 
+// CreatedAtIn adds an IN condition on created_at. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q identitySelectSQL) CreatedAtIn(vs ...time.Time) identitySelectSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("\"created_at\"")}
 	q.where = q.where.Append(where)
@@ -211,6 +219,8 @@ func (q identitySelectSQL) UpdatedAt(v time.Time, exprs ...sqlla.Operator) ident
 	return q
 }
 
+// UpdatedAtIn adds an IN condition on updated_at. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q identitySelectSQL) UpdatedAtIn(vs ...time.Time) identitySelectSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("\"updated_at\"")}
 	q.where = q.where.Append(where)
@@ -432,6 +442,8 @@ func (q identityUpdateSQL) WhereID(v IdentityID, exprs ...sqlla.Operator) identi
 	return q
 }
 
+// WhereIDIn adds an IN condition on id. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q identityUpdateSQL) WhereIDIn(vs ...IdentityID) identityUpdateSQL {
 	_vs := make([]int64, 0, len(vs))
 	for _, v := range vs {
@@ -453,6 +465,8 @@ func (q identityUpdateSQL) WhereAccountID(v AccountID, exprs ...sqlla.Operator) 
 	return q
 }
 
+// WhereAccountIDIn adds an IN condition on account_id. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q identityUpdateSQL) WhereAccountIDIn(vs ...AccountID) identityUpdateSQL {
 	_vs := make([]int64, 0, len(vs))
 	for _, v := range vs {
@@ -474,6 +488,8 @@ func (q identityUpdateSQL) WhereEmail(v string, exprs ...sqlla.Operator) identit
 	return q
 }
 
+// WhereEmailIn adds an IN condition on email. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q identityUpdateSQL) WhereEmailIn(vs ...string) identityUpdateSQL {
 	where := sqlla.ExprMultiValue[string]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "\"email\""}
 	q.where = q.where.Append(where)
@@ -491,6 +507,8 @@ func (q identityUpdateSQL) WhereCreatedAt(v time.Time, exprs ...sqlla.Operator) 
 	return q
 }
 
+// WhereCreatedAtIn adds an IN condition on created_at. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q identityUpdateSQL) WhereCreatedAtIn(vs ...time.Time) identityUpdateSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "\"created_at\""}
 	q.where = q.where.Append(where)
@@ -508,6 +526,8 @@ func (q identityUpdateSQL) WhereUpdatedAt(v time.Time, exprs ...sqlla.Operator) 
 	return q
 }
 
+// WhereUpdatedAtIn adds an IN condition on updated_at. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q identityUpdateSQL) WhereUpdatedAtIn(vs ...time.Time) identityUpdateSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "\"updated_at\""}
 	q.where = q.where.Append(where)
@@ -1253,6 +1273,8 @@ func (q identityDeleteSQL) ID(v IdentityID, exprs ...sqlla.Operator) identityDel
 	return q
 }
 
+// IDIn adds an IN condition on id. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q identityDeleteSQL) IDIn(vs ...IdentityID) identityDeleteSQL {
 	_vs := make([]int64, 0, len(vs))
 	for _, v := range vs {
@@ -1269,6 +1291,8 @@ func (q identityDeleteSQL) AccountID(v AccountID, exprs ...sqlla.Operator) ident
 	return q
 }
 
+// AccountIDIn adds an IN condition on account_id. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q identityDeleteSQL) AccountIDIn(vs ...AccountID) identityDeleteSQL {
 	_vs := make([]int64, 0, len(vs))
 	for _, v := range vs {
@@ -1285,6 +1309,8 @@ func (q identityDeleteSQL) Email(v string, exprs ...sqlla.Operator) identityDele
 	return q
 }
 
+// EmailIn adds an IN condition on email. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q identityDeleteSQL) EmailIn(vs ...string) identityDeleteSQL {
 	where := sqlla.ExprMultiValue[string]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "\"email\""}
 	q.where = q.where.Append(where)
@@ -1297,6 +1323,8 @@ func (q identityDeleteSQL) CreatedAt(v time.Time, exprs ...sqlla.Operator) ident
 	return q
 }
 
+// CreatedAtIn adds an IN condition on created_at. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q identityDeleteSQL) CreatedAtIn(vs ...time.Time) identityDeleteSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "\"created_at\""}
 	q.where = q.where.Append(where)
@@ -1309,6 +1337,8 @@ func (q identityDeleteSQL) UpdatedAt(v time.Time, exprs ...sqlla.Operator) ident
 	return q
 }
 
+// UpdatedAtIn adds an IN condition on updated_at. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q identityDeleteSQL) UpdatedAtIn(vs ...time.Time) identityDeleteSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "\"updated_at\""}
 	q.where = q.where.Append(where)

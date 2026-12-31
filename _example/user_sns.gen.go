@@ -136,6 +136,8 @@ func (q userSNSSelectSQL) ID(v uint64, exprs ...sqlla.Operator) userSNSSelectSQL
 	return q
 }
 
+// IDIn adds an IN condition on id. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q userSNSSelectSQL) IDIn(vs ...uint64) userSNSSelectSQL {
 	where := sqlla.ExprMultiValue[uint64]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("`id`")}
 	q.where = q.where.Append(where)
@@ -159,6 +161,8 @@ func (q userSNSSelectSQL) SNSType(v string, exprs ...sqlla.Operator) userSNSSele
 	return q
 }
 
+// SNSTypeIn adds an IN condition on sns_type. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q userSNSSelectSQL) SNSTypeIn(vs ...string) userSNSSelectSQL {
 	where := sqlla.ExprMultiValue[string]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("`sns_type`")}
 	q.where = q.where.Append(where)
@@ -177,6 +181,8 @@ func (q userSNSSelectSQL) CreatedAt(v time.Time, exprs ...sqlla.Operator) userSN
 	return q
 }
 
+// CreatedAtIn adds an IN condition on created_at. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q userSNSSelectSQL) CreatedAtIn(vs ...time.Time) userSNSSelectSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("`created_at`")}
 	q.where = q.where.Append(where)
@@ -195,6 +201,8 @@ func (q userSNSSelectSQL) UpdatedAt(v time.Time, exprs ...sqlla.Operator) userSN
 	return q
 }
 
+// UpdatedAtIn adds an IN condition on updated_at. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q userSNSSelectSQL) UpdatedAtIn(vs ...time.Time) userSNSSelectSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("`updated_at`")}
 	q.where = q.where.Append(where)
@@ -412,6 +420,8 @@ func (q userSNSUpdateSQL) WhereID(v uint64, exprs ...sqlla.Operator) userSNSUpda
 	return q
 }
 
+// WhereIDIn adds an IN condition on id. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q userSNSUpdateSQL) WhereIDIn(vs ...uint64) userSNSUpdateSQL {
 	where := sqlla.ExprMultiValue[uint64]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`id`"}
 	q.where = q.where.Append(where)
@@ -429,6 +439,8 @@ func (q userSNSUpdateSQL) WhereSNSType(v string, exprs ...sqlla.Operator) userSN
 	return q
 }
 
+// WhereSNSTypeIn adds an IN condition on sns_type. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q userSNSUpdateSQL) WhereSNSTypeIn(vs ...string) userSNSUpdateSQL {
 	where := sqlla.ExprMultiValue[string]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`sns_type`"}
 	q.where = q.where.Append(where)
@@ -446,6 +458,8 @@ func (q userSNSUpdateSQL) WhereCreatedAt(v time.Time, exprs ...sqlla.Operator) u
 	return q
 }
 
+// WhereCreatedAtIn adds an IN condition on created_at. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q userSNSUpdateSQL) WhereCreatedAtIn(vs ...time.Time) userSNSUpdateSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`created_at`"}
 	q.where = q.where.Append(where)
@@ -463,6 +477,8 @@ func (q userSNSUpdateSQL) WhereUpdatedAt(v time.Time, exprs ...sqlla.Operator) u
 	return q
 }
 
+// WhereUpdatedAtIn adds an IN condition on updated_at. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q userSNSUpdateSQL) WhereUpdatedAtIn(vs ...time.Time) userSNSUpdateSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`updated_at`"}
 	q.where = q.where.Append(where)
@@ -835,6 +851,8 @@ func (q userSNSDeleteSQL) ID(v uint64, exprs ...sqlla.Operator) userSNSDeleteSQL
 	return q
 }
 
+// IDIn adds an IN condition on id. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q userSNSDeleteSQL) IDIn(vs ...uint64) userSNSDeleteSQL {
 	where := sqlla.ExprMultiValue[uint64]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`id`"}
 	q.where = q.where.Append(where)
@@ -847,6 +865,8 @@ func (q userSNSDeleteSQL) SNSType(v string, exprs ...sqlla.Operator) userSNSDele
 	return q
 }
 
+// SNSTypeIn adds an IN condition on sns_type. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q userSNSDeleteSQL) SNSTypeIn(vs ...string) userSNSDeleteSQL {
 	where := sqlla.ExprMultiValue[string]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`sns_type`"}
 	q.where = q.where.Append(where)
@@ -859,6 +879,8 @@ func (q userSNSDeleteSQL) CreatedAt(v time.Time, exprs ...sqlla.Operator) userSN
 	return q
 }
 
+// CreatedAtIn adds an IN condition on created_at. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q userSNSDeleteSQL) CreatedAtIn(vs ...time.Time) userSNSDeleteSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`created_at`"}
 	q.where = q.where.Append(where)
@@ -871,6 +893,8 @@ func (q userSNSDeleteSQL) UpdatedAt(v time.Time, exprs ...sqlla.Operator) userSN
 	return q
 }
 
+// UpdatedAtIn adds an IN condition on updated_at. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q userSNSDeleteSQL) UpdatedAtIn(vs ...time.Time) userSNSDeleteSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`updated_at`"}
 	q.where = q.where.Append(where)

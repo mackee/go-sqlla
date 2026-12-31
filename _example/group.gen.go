@@ -136,6 +136,8 @@ func (q groupSelectSQL) ID(v GroupID, exprs ...sqlla.Operator) groupSelectSQL {
 	return q
 }
 
+// IDIn adds an IN condition on id. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q groupSelectSQL) IDIn(vs ...GroupID) groupSelectSQL {
 	_vs := make([]uint64, 0, len(vs))
 	for _, v := range vs {
@@ -163,6 +165,8 @@ func (q groupSelectSQL) Name(v string, exprs ...sqlla.Operator) groupSelectSQL {
 	return q
 }
 
+// NameIn adds an IN condition on name. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q groupSelectSQL) NameIn(vs ...string) groupSelectSQL {
 	where := sqlla.ExprMultiValue[string]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("`name`")}
 	q.where = q.where.Append(where)
@@ -181,6 +185,8 @@ func (q groupSelectSQL) LeaderUserID(v UserId, exprs ...sqlla.Operator) groupSel
 	return q
 }
 
+// LeaderUserIDIn adds an IN condition on leader_user_id. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q groupSelectSQL) LeaderUserIDIn(vs ...UserId) groupSelectSQL {
 	_vs := make([]uint64, 0, len(vs))
 	for _, v := range vs {
@@ -215,6 +221,8 @@ func (q groupSelectSQL) SubLeaderUserIDIsNotNull() groupSelectSQL {
 	return q
 }
 
+// SubLeaderUserIDIn adds an IN condition on sub_leader_user_id. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q groupSelectSQL) SubLeaderUserIDIn(vs ...int64) groupSelectSQL {
 	_vs := make([]int64, 0, len(vs))
 	for _, v := range vs {
@@ -249,6 +257,8 @@ func (q groupSelectSQL) ChildGroupIDIsNotNull() groupSelectSQL {
 	return q
 }
 
+// ChildGroupIDIn adds an IN condition on child_group_id. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q groupSelectSQL) ChildGroupIDIn(vs ...int64) groupSelectSQL {
 	_vs := make([]int64, 0, len(vs))
 	for _, v := range vs {
@@ -271,6 +281,8 @@ func (q groupSelectSQL) CreatedAt(v time.Time, exprs ...sqlla.Operator) groupSel
 	return q
 }
 
+// CreatedAtIn adds an IN condition on created_at. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q groupSelectSQL) CreatedAtIn(vs ...time.Time) groupSelectSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("`created_at`")}
 	q.where = q.where.Append(where)
@@ -289,6 +301,8 @@ func (q groupSelectSQL) UpdatedAt(v sql.NullTime, exprs ...sqlla.Operator) group
 	return q
 }
 
+// UpdatedAtIn adds an IN condition on updated_at. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q groupSelectSQL) UpdatedAtIn(vs ...sql.NullTime) groupSelectSQL {
 	where := sqlla.ExprMultiValue[sql.NullTime]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: q.appendColumnPrefix("`updated_at`")}
 	q.where = q.where.Append(where)
@@ -509,6 +523,8 @@ func (q groupUpdateSQL) WhereID(v GroupID, exprs ...sqlla.Operator) groupUpdateS
 	return q
 }
 
+// WhereIDIn adds an IN condition on id. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q groupUpdateSQL) WhereIDIn(vs ...GroupID) groupUpdateSQL {
 	_vs := make([]uint64, 0, len(vs))
 	for _, v := range vs {
@@ -530,6 +546,8 @@ func (q groupUpdateSQL) WhereName(v string, exprs ...sqlla.Operator) groupUpdate
 	return q
 }
 
+// WhereNameIn adds an IN condition on name. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q groupUpdateSQL) WhereNameIn(vs ...string) groupUpdateSQL {
 	where := sqlla.ExprMultiValue[string]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`name`"}
 	q.where = q.where.Append(where)
@@ -547,6 +565,8 @@ func (q groupUpdateSQL) WhereLeaderUserID(v UserId, exprs ...sqlla.Operator) gro
 	return q
 }
 
+// WhereLeaderUserIDIn adds an IN condition on leader_user_id. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q groupUpdateSQL) WhereLeaderUserIDIn(vs ...UserId) groupUpdateSQL {
 	_vs := make([]uint64, 0, len(vs))
 	for _, v := range vs {
@@ -585,6 +605,8 @@ func (q groupUpdateSQL) WhereSubLeaderUserIDIsNotNull() groupUpdateSQL {
 	return q
 }
 
+// WhereSubLeaderUserIDIn adds an IN condition on sub_leader_user_id. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q groupUpdateSQL) WhereSubLeaderUserIDIn(vs ...int64) groupUpdateSQL {
 	_vs := make([]int64, 0, len(vs))
 	for _, v := range vs {
@@ -623,6 +645,8 @@ func (q groupUpdateSQL) WhereChildGroupIDIsNotNull() groupUpdateSQL {
 	return q
 }
 
+// WhereChildGroupIDIn adds an IN condition on child_group_id. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q groupUpdateSQL) WhereChildGroupIDIn(vs ...int64) groupUpdateSQL {
 	_vs := make([]int64, 0, len(vs))
 	for _, v := range vs {
@@ -644,6 +668,8 @@ func (q groupUpdateSQL) WhereCreatedAt(v time.Time, exprs ...sqlla.Operator) gro
 	return q
 }
 
+// WhereCreatedAtIn adds an IN condition on created_at. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q groupUpdateSQL) WhereCreatedAtIn(vs ...time.Time) groupUpdateSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`created_at`"}
 	q.where = q.where.Append(where)
@@ -661,6 +687,8 @@ func (q groupUpdateSQL) WhereUpdatedAt(v sql.NullTime, exprs ...sqlla.Operator) 
 	return q
 }
 
+// WhereUpdatedAtIn adds an IN condition on updated_at. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q groupUpdateSQL) WhereUpdatedAtIn(vs ...sql.NullTime) groupUpdateSQL {
 	where := sqlla.ExprMultiValue[sql.NullTime]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`updated_at`"}
 	q.where = q.where.Append(where)
@@ -1113,6 +1141,8 @@ func (q groupDeleteSQL) ID(v GroupID, exprs ...sqlla.Operator) groupDeleteSQL {
 	return q
 }
 
+// IDIn adds an IN condition on id. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q groupDeleteSQL) IDIn(vs ...GroupID) groupDeleteSQL {
 	_vs := make([]uint64, 0, len(vs))
 	for _, v := range vs {
@@ -1129,6 +1159,8 @@ func (q groupDeleteSQL) Name(v string, exprs ...sqlla.Operator) groupDeleteSQL {
 	return q
 }
 
+// NameIn adds an IN condition on name. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q groupDeleteSQL) NameIn(vs ...string) groupDeleteSQL {
 	where := sqlla.ExprMultiValue[string]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`name`"}
 	q.where = q.where.Append(where)
@@ -1141,6 +1173,8 @@ func (q groupDeleteSQL) LeaderUserID(v UserId, exprs ...sqlla.Operator) groupDel
 	return q
 }
 
+// LeaderUserIDIn adds an IN condition on leader_user_id. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q groupDeleteSQL) LeaderUserIDIn(vs ...UserId) groupDeleteSQL {
 	_vs := make([]uint64, 0, len(vs))
 	for _, v := range vs {
@@ -1169,6 +1203,8 @@ func (q groupDeleteSQL) SubLeaderUserIDIsNotNull() groupDeleteSQL {
 	return q
 }
 
+// SubLeaderUserIDIn adds an IN condition on sub_leader_user_id. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q groupDeleteSQL) SubLeaderUserIDIn(vs ...int64) groupDeleteSQL {
 	_vs := make([]int64, 0, len(vs))
 	for _, v := range vs {
@@ -1197,6 +1233,8 @@ func (q groupDeleteSQL) ChildGroupIDIsNotNull() groupDeleteSQL {
 	return q
 }
 
+// ChildGroupIDIn adds an IN condition on child_group_id. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q groupDeleteSQL) ChildGroupIDIn(vs ...int64) groupDeleteSQL {
 	_vs := make([]int64, 0, len(vs))
 	for _, v := range vs {
@@ -1213,6 +1251,8 @@ func (q groupDeleteSQL) CreatedAt(v time.Time, exprs ...sqlla.Operator) groupDel
 	return q
 }
 
+// CreatedAtIn adds an IN condition on created_at. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q groupDeleteSQL) CreatedAtIn(vs ...time.Time) groupDeleteSQL {
 	where := sqlla.ExprMultiValue[time.Time]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`created_at`"}
 	q.where = q.where.Append(where)
@@ -1225,6 +1265,8 @@ func (q groupDeleteSQL) UpdatedAt(v sql.NullTime, exprs ...sqlla.Operator) group
 	return q
 }
 
+// UpdatedAtIn adds an IN condition on updated_at. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q groupDeleteSQL) UpdatedAtIn(vs ...sql.NullTime) groupDeleteSQL {
 	where := sqlla.ExprMultiValue[sql.NullTime]{Values: vs, Op: sqlla.MakeInOperator(len(vs)), Column: "`updated_at`"}
 	q.where = q.where.Append(where)

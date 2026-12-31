@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"database/sql"
 	"errors"
+	"fmt"
 	"strconv"
 )
 
@@ -128,7 +129,7 @@ type ExprMultiValue[T any] struct {
 func (e ExprMultiValue[T]) ToSql() (string, []any, error) {
 	ops, err := e.Op.ToSql()
 	if err != nil {
-		return "", nil, err
+		return "", nil, fmt.Errorf("%s: %w", e.Column, err)
 	}
 	vs := make([]any, 0, len(e.Values))
 	for _, v := range e.Values {
@@ -142,7 +143,7 @@ var ErrNotSupportPg = errors.New("not support pg operator")
 func (e ExprMultiValue[T]) ToSqlPg(offset int) (string, int, []any, error) {
 	ops, num, err := e.Op.ToSqlPg(offset)
 	if err != nil {
-		return "", 0, nil, err
+		return "", 0, nil, fmt.Errorf("%s: %w", e.Column, err)
 	}
 	vs := make([]any, 0, len(e.Values))
 	for _, v := range e.Values {

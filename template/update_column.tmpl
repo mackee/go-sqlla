@@ -13,6 +13,8 @@ func (q {{ $smallTableName }}UpdateSQL) Where{{ .MethodName }}(v {{ .TypeName }}
 	return q
 }
 
+// Where{{ .MethodName }}In adds an IN condition on {{ .Name }}. vs must contain at least one value: check its length
+// before passing a slice. If vs is empty, building the query returns sqlla.ErrEmptyIn.
 func (q {{ $smallTableName }}UpdateSQL) Where{{ .MethodName }}In(vs ...{{ .TypeName }}) {{ $smallTableName }}UpdateSQL {
 {{- if .HasUnderlyingType }}
 	_vs := make([]{{ .BaseTypeName }}, 0, len(vs))
