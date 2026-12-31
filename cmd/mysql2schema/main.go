@@ -62,19 +62,13 @@ func main() {
 		}
 		if outdir != "" {
 			filename := filepath.Join(outdir, fmt.Sprintf("%s.schema.go", table))
-			f, err := os.Create(filename)
-			if err != nil {
-				log.Fatalf("fail create output file: %s", err)
-			}
 			bs, err := imports.Process(filename, out.Bytes(), nil)
 			if err != nil {
 				log.Fatalf("fail run goimports to output file: %s", err)
 			}
-			_, err = f.Write(bs)
-			if err != nil {
+			if err := os.WriteFile(filename, bs, 0666); err != nil {
 				log.Fatalf("fail write to output file: %s", err)
 			}
-			f.Close()
 		} else {
 			out.WriteTo(os.Stdout)
 		}
